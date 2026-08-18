@@ -1,0 +1,271 @@
+{
+  "Navbar": {
+    "home": "Home",
+    "news": "News",
+    "services": "Services",
+    "projects": "Projects",
+    "about": "About Us",
+    "contact": "Contact Us",
+    "partners": "Partners",
+    "adminDashboard": "Dashboard",
+    "adminLogin": "Admin Login",
+    "language": "English"
+  },
+  "Hero": {
+    "badgeText": "Leading Technology & Tomorrow's Solutions Today",
+    "titlePrefix": "We shape the future with digital intelligence alongside",
+    "titleHighlight": "NSR IT International",
+    "description": "We are your strategic technology partner, providing integrated software solutions, reliable cloud infrastructure, and advanced cybersecurity systems to empower your organization to lead in the digital age.",
+    "ctaPrimary": "Explore Our Services",
+    "ctaSecondary": "Request a Free Consultation"
+  },
+  "Stats": {
+    "stat1": { "target": "150", "suffix": "+", "label": "Completed Projects" },
+    "stat2": { "target": "98", "suffix": "%", "label": "Client Satisfaction Rate" },
+    "stat3": { "target": "35", "suffix": "+", "label": "Technical Experts" },
+    "stat4": { "target": "44", "suffix": "", "label": "Years of Excellence" }
+  },
+  "Services": {
+    "label": "Our Featured Services",
+    "title": "Integrated Technology Solutions & Services to Accelerate Business Growth",
+    "description": "We combine deep expertise with modern technologies to build digital solutions that empower your strategic goals.",
+    "items": [
+      {
+        "id": "custom-software",
+        "title": "Custom Software Development",
+        "description": "Building web applications, mobile apps, and custom software to the highest quality standards tailored to your unique business needs.",
+        "iconName": "code-bracket",
+        "cta": "Request Service"
+      },
+      {
+        "id": "cloud-solutions",
+        "title": "Cloud Computing Solutions",
+        "description": "Designing and managing cloud infrastructure and secure cloud migration to ensure elasticity and high availability for your enterprise data.",
+        "iconName": "cloud",
+        "cta": "Request Service"
+      },
+      {
+        "id": "cybersecurity",
+        "title": "Cybersecurity & Data Protection",
+        "description": "Securing your digital assets and corporate network against cyber attacks through vulnerability scanning, security audits, and proactive defense.",
+        "iconName": "shield-check",
+        "cta": "Request Service"
+      },
+      {
+        "id": "ai-bigdata",
+        "title": "Artificial Intelligence & Data Analytics",
+        "description": "Developing custom AI models and machine learning applications, turning big data into actionable strategic insights to drive growth.",
+        "iconName": "cpu-chip",
+        "cta": "Request Service"
+      },
+      {
+        "id": "it-consulting",
+        "title": "IT Consulting & Digital Transformation",
+        "description": "Delivering specialized technical consulting to map your digital transformation journey, optimizing system efficiency and lowering operational costs.",
+        "iconName": "light-bulb",
+        "cta": "Request Service"
+      },
+      {
+        "id": "devops-managed",
+        "title": "DevOps & Infrastructure Management",
+        "description": "Managing and maintaining enterprise infrastructure, ensuring uninterrupted operations with automated testing and continuous deployment.",
+        "iconName": "cog-6-tooth",
+        "cta": "Request Service"
+      }
+    ]
+  },
+  "Projects": {
+    "label": "Our Achievements & National Success Stories",
+    "title": "Featured Technology Projects Transforming Our Clients' Business",
+    "description": "Proudly executing flagship technology projects, digital archiving, and digital transformation for sovereign and oil sectors in Libya.",
+    "items": [
+      {
+        "id": "cbl",
+        "title": "Central Bank of Libya (CBL)",
+        "description": "Deployment of advanced banking IT infrastructure, hardware supply, early fire alarm systems, and biometric access control.",
+        "category": "Government & Banking",
+        "tags": ["Early Alarm", "Access Control", "Banking IT"]
+      },
+      {
+        "id": "tax-authority",
+        "title": "Libyan Tax Authority",
+        "description": "Comprehensive IT modernization, staff technical training, and financial information infrastructure development.",
+        "category": "Public Sector",
+        "tags": ["Financial Tech", "IT Training", "Financial Systems"]
+      },
+      {
+        "id": "universities",
+        "title": "Misurata & Libyan Universities",
+        "description": "Equipping high-performance computer laboratories and academic tech facilities for Misurata and Elmergib Universities.",
+        "category": "Education & Digitalization",
+        "tags": ["Computer Labs", "Academic Tech", "Hardware Supply"]
+      },
+      {
+        "id": "education-ministry",
+        "title": "Ministry of Education",
+        "description": "Supplying and equipping 549 computer laboratories across schools and educational institutes in Libya.",
+        "category": "Education & Digitalization",
+        "tags": ["549 Computer Labs", "School Tech", "Edu Reform"]
+      },
+      {
+        "id": "real-estate-registry",
+        "title": "Real Estate Registration Authority",
+        "description": "Full-scale electronic archiving system providing secure digital storage, document tracking, and property record retrieval.",
+        "category": "Archiving & Digitalization",
+        "tags": ["Digital Archiving", "Document Tracking", "Secure Storage"]
+      },
+      {
+        "id": "brega-petroleum",
+        "title": "Brega Petroleum Marketing Company",
+        "description": "Deployment of automated electronic document management system in partnership with Kardex Remstar.",
+        "category": "Oil & Energy Sector",
+        "tags": ["Kardex Partner", "Automated Archiving", "Oil & Gas"]
+      },
+      {
+        "id": "noc",
+        "title": "National Oil Corporation (NOC)",
+        "description": "Strategic partnership providing cloud infrastructure, enterprise server architecture, safety systems, and early warning protection.",
+        "category": "Oil & Energy Sector",
+        "tags": ["Cloud Infrastructure", "Safety Systems", "Enterprise IT"]
+      },
+      {
+        "id": "labor-ministry",
+        "title": "Ministry of Labor & Rehabilitation",
+        "description": "Implementation of a comprehensive government portal for HR digitization and retiree services automation.",
+        "category": "Government Digitalization",
+        "tags": ["E-Government Portal", "HR Digitization", "Public Services"]
+      },
+      {
+        "id": "mabruk-oil",
+        "title": "Al Mabruk Oil Operations",
+        "description": "Deployment of field-grade IT systems, digital archiving solutions, and early alarm protection across oil fields.",
+        "category": "Oil & Energy Sector",
+        "tags": ["Field Operations", "Early Alarm", "Industrial IT"]
+      },
+      {
+        "id": "agoco",
+        "title": "Arabian Gulf Oil Company (AGOCO)",
+        "description": "IT consulting, advanced enterprise networking, database security, and field office connectivity.",
+        "category": "Oil & Energy Sector",
+        "tags": ["Enterprise Networks", "Cyber Defense", "Databases"]
+      },
+      {
+        "id": "rasco",
+        "title": "Ras Lanuf Oil & Gas Processing Co.",
+        "description": "Digital surveillance systems implementation, industrial server infrastructure, and plant-wide digital transformation.",
+        "category": "Oil & Energy Sector",
+        "tags": ["IP Surveillance", "Industrial Transformation", "Enterprise Servers"]
+      },
+      {
+        "id": "martyrs-authority",
+        "title": "General Authority for Martyrs Families",
+        "description": "Unified national database platform and digital archive interconnecting regional branches and offices nationwide.",
+        "category": "Public Sector",
+        "tags": ["Unified Platform", "E-Archiving", "Branch Interconnect"]
+      },
+      {
+        "id": "digital-library",
+        "title": "Academic Digital Library Project",
+        "description": "Digital library platform and academic repository providing online access to scientific publications and research archives.",
+        "category": "Education & Digitalization",
+        "tags": ["Digital Library", "Academic Archive", "E-Content"]
+      }
+    ]
+  },
+  "About": {
+    "sectionTag": "About Us",
+    "title": "Your Trusted Strategic Partner in Digital Transformation",
+    "p1": "NSR is one of the leading and most trusted brands in Libya within the information technology services sector. Our expertise spans over 44 years, making us a reliable partner for your technological advancement journey.",
+    "p2": "Our company combines broad experience with highly specialized experts, allowing us to deliver a comprehensive suite of services covering every aspect of the tech environment—from custom software to state-of-the-art hardware.",
+    "coreValues": [
+      "Continuous innovation and technological advancement",
+      "Superior bug-free software quality",
+      "Robust security and confidentiality of client data",
+      "Strict adherence to project timelines and deadlines"
+    ],
+    "visionCard": {
+      "tag": "Our Vision & Mission",
+      "headline": "Digital leadership and building sustainable, trusted software solutions.",
+      "m1Value": "100%",
+      "m1Label": "Standards Compliance",
+      "m2Value": "Agile",
+      "m2Label": "Modern Tech",
+      "m3Value": "Secure",
+      "m3Label": "High Protection"
+    }
+  },
+  "Partners": {
+    "label": "Partners",
+    "title": "Our Global Strategic Partners",
+    "subtitle": "Strategic partnerships with global tech leaders to deliver enterprise-grade software and infrastructure solutions."
+  },
+  "News": {
+    "label": "Latest Updates",
+    "title": "Company News & Press Releases",
+    "subtitle": "Stay updated with NSR's latest projects, partnerships, and technological achievements.",
+    "readMore": "Read Full Story"
+  },
+  "Contact": {
+    "label": "Let's Collaborate",
+    "title": "Start Your Tech Journey With Us Today",
+    "subtitle": "Fill out the form below and our tech consultant will get in touch within 24 hours.",
+    "infoTitle": "Contact Information",
+    "infoDesc": "Reach out directly through any of the channels below or visit our headquarters.",
+    "mainOfficeTitle": "Headquarters Address",
+    "mainOfficeAddr": "North of Bab al-Hurriya Park, Bab Ben Ghashir, Tripoli - Libya",
+    "secOfficeTitle": "Branch Address",
+    "secOfficeAddr": "Belaon Land, Near LIMU, Benghazi - Libya",
+    "workingHoursLabel": "Working Hours:",
+    "workingHoursValue": "Sunday - Thursday (9:00 AM - 5:00 PM)",
+    "formTitle": "Request a Project / Consultation",
+    "nameLabel": "Full Name",
+    "namePlaceholder": "Enter your full name",
+    "emailLabel": "Email Address",
+    "emailPlaceholder": "example@email.com",
+    "serviceLabel": "Service Required",
+    "servicePlaceholder": "Select a service...",
+    "messageLabel": "Message / Project Details",
+    "messagePlaceholder": "Describe your project or inquiry...",
+    "submitBtn": "Submit Request Now",
+    "submitting": "Sending...",
+    "successMessage": "Your message has been sent successfully. We will get back to you soon!"
+  },
+  "Footer": {
+    "tagline": "Your Strategic Technology Partner for Software Development, Infrastructure, and Cybersecurity.",
+    "quickLinksTitle": "Quick Links",
+    "contactInfoTitle": "Contact Us",
+    "rights": "All rights reserved © 2026 NSR IT International.",
+    "terms": "Terms & Conditions",
+    "privacy": "Privacy Policy"
+  },
+  "PartnersPage": {
+    "home": "Home",
+    "partners": "Partners",
+    "badge": "Elite Strategic Partners",
+    "titleHighlight": "Our Partners",
+    "titleMain": "in Digital Transformation",
+    "subtitle": "Strategic and reliable global partnerships with technology leaders worldwide to deliver enterprise-grade digital innovation.",
+    "stats": [
+      { "value": "25", "label": "Certified Partners" },
+      { "value": "100+", "label": "Integrated Systems" },
+      { "value": "44+", "label": "Years of Leadership" }
+    ],
+    "gridLabel": "Success Partners",
+    "gridTitle": "Global Strategic Partners",
+    "gridSubtitle": "A comprehensive roster of world-leading brands ensuring top-tier quality and software excellence.",
+    "categories": {
+      "all": "All Partners (25)",
+      "hardware": "Hardware & Infrastructure",
+      "software": "Software & Systems",
+      "cybersecurity": "Cybersecurity",
+      "networks": "Networks & Telecom"
+    },
+    "cta": {
+      "prefix": "Would you like to become a",
+      "highlight": "Partner",
+      "desc": "We always welcome collaboration and innovation with global technology leaders. Reach out to build a safer and more advanced digital future together.",
+      "contactBtn": "Contact Us Now",
+      "homeBtn": "Back to Home"
+    }
+  }
+}

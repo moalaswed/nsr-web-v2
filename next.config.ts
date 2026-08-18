@@ -1,7 +1,14 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next'
+import createNextIntlPlugin from 'next-intl/plugin'
+
+const withNextIntl = createNextIntlPlugin('./i18n/request.ts')
 
 const nextConfig: NextConfig = {
-  /* config options here */
-};
+  // Output standalone directory for optimal deployment on cPanel / Passenger Node.js environments
+  output: 'standalone',
+  images: {
+    unoptimized: true,
+  },
+}
 
-export default nextConfig;
+export default withNextIntl(nextConfig)
