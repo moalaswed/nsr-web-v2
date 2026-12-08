@@ -9,7 +9,7 @@ import { getPublishedNews } from '@/app/actions/news'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { PageHeader, FilterChips } from '@/components/ui/PageHeader'
-import { getMediaUrl } from '@/lib/utils'
+import { getMediaUrl, getReadingTime } from '@/lib/utils'
 
 export default function PublicNewsPage() {
   const locale = useLocale()
@@ -95,7 +95,7 @@ export default function PublicNewsPage() {
               const articleCategory = isEn && article.categoryEn ? article.categoryEn : article.category
               const articleTitle = isEn && article.titleEn ? article.titleEn : article.title
               const articleSummary = isEn && article.summaryEn ? article.summaryEn : article.summary
-              const articleReadTime = isEn && article.readTimeEn ? article.readTimeEn : article.readTime
+              const articleReadTime = getReadingTime(isEn && article.contentEn ? article.contentEn : article.content, isEn)
               const hasImageFailed = failedImages[article.id]
 
               return (

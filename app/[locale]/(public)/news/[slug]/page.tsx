@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import { NewsItem } from '@/lib/news-data'
 import { getNewsBySlugAction, getPublishedNews, incrementNewsViewsAction } from '@/app/actions/news'
 import { NewsGalleryViewer } from '@/components/ui/NewsGalleryViewer'
+import { getReadingTime } from '@/lib/utils'
 
 interface NewsDetailProps {
   params: Promise<{ locale: string; slug: string }>
@@ -79,7 +80,7 @@ export default async function NewsDetailPage({ params }: NewsDetailProps) {
   const category = isEn && article.categoryEn ? article.categoryEn : article.category
   const summary = isEn && article.summaryEn ? article.summaryEn : article.summary
   const content = isEn && article.contentEn ? article.contentEn : article.content
-  const readTime = isEn && article.readTimeEn ? article.readTimeEn : article.readTime
+  const readTime = getReadingTime(content, isEn)
   const author = isEn && article.authorEn ? article.authorEn : article.author
 
   const youtubeEmbed = article?.videoUrl ? getYouTubeEmbedUrl(article.videoUrl) : null
