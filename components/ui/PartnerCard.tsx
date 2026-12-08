@@ -14,6 +14,21 @@ export interface PartnerCardProps {
   compact?: boolean
 }
 
+const categoryLabels: Record<string, { ar: string; en: string }> = {
+  cctv: { ar: 'المراقبة بالكاميرات', en: 'CCTV' },
+  creative: { ar: 'برمجيات التصميم', en: 'Creative software' },
+  cybersecurity: { ar: 'الأمن السيبراني', en: 'Cybersecurity' },
+  energy: { ar: 'الطاقة', en: 'Energy' },
+  hardware: { ar: 'الأجهزة', en: 'Hardware' },
+  infrastructure: { ar: 'البنية التحتية', en: 'Infrastructure' },
+  integrations: { ar: 'التكامل والأنظمة', en: 'Integrations' },
+  kiosks: { ar: 'أجهزة الخدمة الذاتية', en: 'Kiosks' },
+  networks: { ar: 'الشبكات', en: 'Networks' },
+  security: { ar: 'الأمن والسلامة', en: 'Security' },
+  software: { ar: 'البرمجيات', en: 'Software' },
+  wireless: { ar: 'الشبكات اللاسلكية', en: 'Wireless' },
+}
+
 export function PartnerCard({
   name,
   logo,
@@ -29,7 +44,7 @@ export function PartnerCard({
 
   const activeDescription = isEn && descriptionEn ? descriptionEn : description
 
-  // Extract first letter/initials for fallback badge
+  // Initials for the fallback mark
   const initials = name
     .split(' ')
     .map((part) => part[0])
@@ -38,65 +53,43 @@ export function PartnerCard({
     .toUpperCase()
 
   return (
-    <div
-      className={`glass-card p-6 rounded-2xl flex flex-col justify-between hover:border-brand-sky/50 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl group relative overflow-hidden ${className}`}
+    <article
+      className={`bg-card border border-line rounded-2xl p-5 flex flex-col gap-4 h-full transition-[border-color] duration-150 ease-standard hover:border-line-strong ${className}`}
     >
-      {/* Subtle Ambient Hover Glow */}
-      <div className="absolute -top-12 -right-12 w-24 h-24 bg-brand-sky/10 rounded-full blur-xl group-hover:bg-brand-sky/20 transition-all pointer-events-none" />
-
-      <div className="space-y-4 relative z-10">
-        {/* Header: Logo Container + Category Badge */}
-        <div className="flex items-center justify-between gap-3">
-          <div className="w-16 h-16 rounded-xl bg-white shadow-sm border border-slate-100 flex items-center justify-center p-2 shrink-0 group-hover:scale-105 transition-transform duration-300 relative overflow-hidden">
-            {logo && !imageError ? (
-              <div className="relative w-full h-full flex items-center justify-center">
-                <Image
-                  src={logo}
-                  alt={`${name} - Certified Partner`}
-                  fill
-                  sizes="(max-width: 768px) 64px, 80px"
-                  className="object-contain p-1"
-                  onError={() => setImageError(true)}
-                  unoptimized={logo.endsWith('.svg')}
-                />
-              </div>
-            ) : (
-              /* Fallback UI when image fails to load or is missing */
-              <div className="w-full h-full rounded-lg bg-gradient-to-tr from-brand-blue/10 via-brand-sky/20 to-brand-cyan/30 flex items-center justify-center font-extrabold text-brand-blue text-lg">
-                {initials || '🏢'}
-              </div>
-            )}
-          </div>
-
-          {category && (
-            <span className="px-3 py-1 rounded-full bg-brand-sky/10 text-brand-sky text-[11px] font-bold uppercase tracking-wider border border-brand-sky/20">
-              {category}
+      <div className="flex items-center justify-between gap-3">
+        <div className="w-14 h-14 rounded-xl bg-white border border-line flex items-center justify-center shrink-0 relative overflow-hidden">
+          {logo && !imageError ? (
+            <Image
+              src={logo}
+              alt={name}
+              fill
+              sizes="56px"
+              className="object-contain p-2"
+              onError={() => setImageError(true)}
+              unoptimized={logo.endsWith('.svg')}
+            />
+          ) : (
+            <span className="font-semibold text-slate-600 text-base" dir="ltr">
+              {initials}
             </span>
           )}
         </div>
 
-        {/* Partner Name & Description */}
-        <div className="space-y-1.5">
-          <h3 className="font-extrabold text-slate-900 text-base sm:text-lg group-hover:text-brand-blue transition-colors">
-            {name}
-          </h3>
-          {!compact && activeDescription && (
-            <p className="text-slate-600 text-xs sm:text-sm leading-relaxed line-clamp-3">
-              {activeDescription}
-            </p>
-          )}
-        </div>
+        {category && (
+          <span className="text-xs text-fg-3">
+            {categoryLabels[category]?.[isEn ? 'en' : 'ar'] ?? category}
+          </span>
+        )}
       </div>
 
-      {/* Footer indicator */}
-      {!compact && (
-        <div className="pt-4 mt-4 border-t border-slate-100/80 flex items-center justify-between text-[11px] font-bold text-slate-400 group-hover:text-brand-sky transition-colors">
-          <span>{isEn ? 'Certified Strategic Partner' : 'شريك استراتيجي معتمد'}</span>
-          <span className="group-hover:translate-x-1 ltr:group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform">
-            {isEn ? '→' : '←'}
-          </span>
-        </div>
-      )}
-    </div>
+      <div className="space-y-1.5">
+        <h3 className="font-semibold text-fg text-base">
+          <bdi>{name}</bdi>
+        </h3>
+        {!compact && activeDescription && (
+          <p className="text-fg-2 text-sm leading-relaxed line-clamp-3">{activeDescription}</p>
+        )}
+      </div>
+    </article>
   )
 }

@@ -2,11 +2,11 @@
 
 import { useTheme } from '@/components/providers/ThemeProvider'
 import { useEffect, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
 import { Sun, Moon } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
-export function ThemeToggle() {
-  const { theme, setTheme, resolvedTheme } = useTheme()
+export function ThemeToggle({ className }: { className?: string }) {
+  const { setTheme, resolvedTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
@@ -14,51 +14,23 @@ export function ThemeToggle() {
   }, [])
 
   if (!mounted) {
-    return (
-      <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60" />
-    )
+    return <div className={cn('w-8 h-8 rounded-lg border border-line shrink-0', className)} />
   }
 
   const isDark = resolvedTheme === 'dark'
 
-  const toggleTheme = () => {
-    setTheme(isDark ? 'light' : 'dark')
-  }
-
   return (
-    <motion.button
+    <button
       type="button"
-      onClick={toggleTheme}
-      whileHover={{ scale: 1.08 }}
-      whileTap={{ scale: 0.92 }}
+      onClick={() => setTheme(isDark ? 'light' : 'dark')}
       aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-      className="relative flex items-center justify-center w-8 h-8 rounded-full glass-card bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:text-brand-blue dark:hover:text-brand-cyan hover:border-brand-sky/50 transition-all shadow-sm cursor-pointer overflow-hidden shrink-0"
+      className={cn('flex items-center justify-center w-8 h-8 rounded-lg border border-line text-fg-2 hover:text-fg hover:bg-raised transition-colors duration-150 ease-standard cursor-pointer shrink-0', className)}
     >
-      <AnimatePresence mode="wait" initial={false}>
-        {isDark ? (
-          <motion.div
-            key="moon"
-            initial={{ opacity: 0, rotate: -90, scale: 0.5 }}
-            animate={{ opacity: 1, rotate: 0, scale: 1 }}
-            exit={{ opacity: 0, rotate: 90, scale: 0.5 }}
-            transition={{ duration: 0.25, ease: 'easeInOut' }}
-            className="flex items-center justify-center"
-          >
-            <Moon className="w-4 h-4 text-brand-cyan" />
-          </motion.div>
-        ) : (
-          <motion.div
-            key="sun"
-            initial={{ opacity: 0, rotate: 90, scale: 0.5 }}
-            animate={{ opacity: 1, rotate: 0, scale: 1 }}
-            exit={{ opacity: 0, rotate: -90, scale: 0.5 }}
-            transition={{ duration: 0.25, ease: 'easeInOut' }}
-            className="flex items-center justify-center"
-          >
-            <Sun className="w-4 h-4 text-amber-500" />
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.button>
+      {isDark ? (
+        <Moon className="w-4 h-4" strokeWidth={1.5} aria-hidden />
+      ) : (
+        <Sun className="w-4 h-4" strokeWidth={1.5} aria-hidden />
+      )}
+    </button>
   )
 }

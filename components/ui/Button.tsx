@@ -8,17 +8,17 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const variantClasses = {
-  primary: 'bg-brand-blue hover:bg-brand-blue/90 text-white shadow-lg hover:shadow-brand-blue/30',
-  sky: 'bg-brand-sky hover:bg-brand-sky/90 text-white shadow-lg hover:shadow-brand-sky/30',
-  outline: 'border-2 border-brand-blue text-brand-blue hover:bg-brand-blue hover:text-white',
-  secondary: 'border border-slate-300 hover:border-brand-sky hover:text-brand-sky text-slate-600',
-  ghost: 'bg-transparent text-brand-blue hover:text-brand-sky',
+  primary: 'bg-accent text-on-accent hover:bg-accent/90',
+  sky: 'bg-brand-sky text-slate-950 hover:bg-brand-sky/90',
+  outline: 'border border-line-strong bg-card text-fg hover:bg-raised',
+  secondary: 'border border-line-strong bg-card text-fg hover:bg-raised',
+  ghost: 'bg-transparent text-accent hover:bg-raised',
 }
 
 const sizeClasses = {
-  sm: 'px-4 py-2 text-xs rounded-lg',
-  md: 'px-6 py-2.5 text-sm rounded-full',
-  lg: 'px-8 py-4 text-base rounded-full',
+  sm: 'h-8 px-3 text-xs rounded-lg',
+  md: 'h-10 px-4 text-sm rounded-lg',
+  lg: 'h-12 px-5 text-[15px] rounded-[10px]',
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -26,8 +26,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     <button
       ref={ref}
       className={cn(
-        'inline-flex items-center justify-center font-bold transition-all duration-300 cursor-pointer',
-        'hover:scale-[1.02] active:scale-95 disabled:opacity-50 disabled:pointer-events-none',
+        'inline-flex items-center justify-center gap-2 font-medium cursor-pointer select-none',
+        'transition-[background-color,border-color,color,transform] duration-150 ease-standard',
+        'active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none',
         variantClasses[variant],
         sizeClasses[size],
         className

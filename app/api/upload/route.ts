@@ -85,7 +85,7 @@ export async function POST(request: Request) {
     const buffer = Buffer.from(bytes)
     await fs.writeFile(filePath, buffer)
 
-    const publicUrl = `/uploads/${uniqueFilename}`
+    const publicUrl = `/api/uploads/${uniqueFilename}`
 
     return NextResponse.json({
       success: true,

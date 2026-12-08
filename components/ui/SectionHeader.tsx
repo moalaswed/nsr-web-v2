@@ -8,10 +8,9 @@ interface SectionHeaderProps {
 export function SectionHeader({ label, title, description, className }: SectionHeaderProps) {
   return (
     <div className={`section-header ${className || ''}`}>
-      <span className="section-label">{label}</span>
+      <span className="nsr-mark">{label}</span>
       <h2 className="section-title">{title}</h2>
-      <div className="section-divider" />
-      {description && <p className="text-slate-500 text-sm md:text-base max-w-2xl mx-auto">{description}</p>}
+      {description && <p className="text-fg-2 text-base leading-relaxed max-w-2xl">{description}</p>}
     </div>
   )
 }

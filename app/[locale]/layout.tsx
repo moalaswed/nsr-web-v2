@@ -61,7 +61,7 @@ export default async function RootLayout({
 
   return (
     <html lang={locale} dir={isRtl ? "rtl" : "ltr"} className={`${fontVariable}`} suppressHydrationWarning>
-      <body className={`${fontClass} bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased selection:bg-brand-sky selection:text-white min-h-screen flex flex-col transition-colors duration-300`}>
+      <body className={`${fontClass} bg-bg text-fg antialiased selection:bg-accent selection:text-on-accent min-h-screen flex flex-col`}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <NextIntlClientProvider messages={messages}>
             <SmoothScrollProvider>

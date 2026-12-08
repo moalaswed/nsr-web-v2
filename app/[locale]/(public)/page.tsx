@@ -1,80 +1,63 @@
 'use client'
 
-import { useState, useEffect, Suspense, lazy } from 'react'
+import { useState, useEffect } from 'react'
+import Image from 'next/image'
 import { Link } from '@/i18n/routing'
 import { useTranslations, useLocale } from 'next-intl'
+import {
+  ArrowRight,
+  Check,
+  Clock,
+  CodeXml,
+  Cloud,
+  Cpu,
+  Lightbulb,
+  Mail,
+  MapPin,
+  Phone,
+  Settings2,
+  ShieldCheck,
+  type LucideIcon,
+} from 'lucide-react'
 import { Button } from '@/components/ui/Button'
-import { Card, CardIcon } from '@/components/ui/Card'
 import { SectionHeader } from '@/components/ui/SectionHeader'
-import { Input, Textarea } from '@/components/ui/Input'
 import { ContactForm } from '@/components/ui/ContactForm'
 import { PartnerCard } from '@/components/ui/PartnerCard'
 import { ProjectCard } from '@/components/ui/ProjectCard'
-import {
-  FadeInSection,
-  StaggerContainer,
-  StaggerItem,
-  ScaleReveal,
-  WordReveal,
-  AnimatedCounter,
-} from '@/components/animations'
-import {
-  heroContent,
-  statsContent,
-  servicesSectionHeader,
-  servicesContent,
-  projectsSectionHeader,
-  projectsContent,
-  aboutContent,
-  contactContent,
-  partnersContent,
-} from '@/lib/content'
-import { INITIAL_NEWS, NewsItem } from '@/lib/news-data'
+import { FadeInSection, StaggerContainer, StaggerItem, AnimatedCounter } from '@/components/animations'
+import { projectsContent, partnersContent } from '@/lib/content'
+import { NewsItem } from '@/lib/news-data'
 import { getPublishedNews } from '@/app/actions/news'
 import { getProjectsListAction } from '@/app/actions/projects'
 import { ProjectItem } from '@/content/types'
-import { motion } from 'framer-motion'
 
-// Lazy load the heavy WebGL background
-const WebGLBackground = lazy(() =>
-  import('@/components/canvas/WebGLBackground').then((m) => ({
-    default: m.WebGLBackground,
-  }))
-)
+const serviceIcons: Record<string, LucideIcon> = {
+  'custom-software': CodeXml,
+  'cloud-solutions': Cloud,
+  cybersecurity: ShieldCheck,
+  'ai-bigdata': Cpu,
+  'it-consulting': Lightbulb,
+  'devops-managed': Settings2,
+}
 
-// Helper to map icon names to clean visual emojis/icons
-const getIconEmoji = (iconName: string) => {
-  switch (iconName) {
-    case 'code-bracket':
-      return '💻'
-    case 'cloud':
-    case 'cloud-server':
-      return '☁️'
-    case 'shield-check':
-      return '🛡️'
-    case 'cpu-chip':
-    case 'light-bulb':
-      return '🤖'
-    case 'bank':
-      return '🏦'
-    case 'chart-bar':
-      return '📊'
-    case 'academic-cap':
-    case 'computer-desktop':
-      return '🎓'
-    case 'folder-open':
-      return '🗂️'
-    case 'beaker':
-      return '⚡'
-    case 'briefcase':
-      return '🏛️'
-    default:
-      return '🚀'
-  }
+// Forward arrow: points left in Arabic, right in English
+// One calm tone per service, the brand blue leading
+const serviceTones: Record<string, string> = {
+  'custom-software': 'tone-blue',
+  'cloud-solutions': 'tone-sky',
+  cybersecurity: 'tone-teal',
+  'ai-bigdata': 'tone-indigo',
+  'it-consulting': 'tone-amber',
+  'devops-managed': 'tone-emerald',
+}
+
+function ForwardArrow({ className = '' }: { className?: string }) {
+  return <ArrowRight className={`w-4 h-4 rtl:-scale-x-100 ${className}`} strokeWidth={1.5} aria-hidden />
 }
 
 export default function HomePage() {
   const locale = useLocale()
+  const isEn = locale === 'en'
   const tHero = useTranslations('Hero')
   const tStats = useTranslations('Stats')
   const tServices = useTranslations('Services')
@@ -108,57 +91,28 @@ export default function HomePage() {
     loadHomeProjects()
   }, [])
 
-  const statsList = [
-    { id: '1', targetNumber: tStats('stat1.target'), suffix: tStats('stat1.suffix'), label: tStats('stat1.label') },
-    { id: '2', targetNumber: tStats('stat2.target'), suffix: tStats('stat2.suffix'), label: tStats('stat2.label') },
-    { id: '3', targetNumber: tStats('stat3.target'), suffix: tStats('stat3.suffix'), label: tStats('stat3.label') },
-    { id: '4', targetNumber: tStats('stat4.target'), suffix: tStats('stat4.suffix'), label: tStats('stat4.label') },
-  ]
+  const statsList = [1, 2, 3, 4].map((n) => ({
+    id: String(n),
+    targetNumber: tStats(`stat${n}.target`),
+    suffix: tStats(`stat${n}.suffix`),
+    label: tStats(`stat${n}.label`),
+  }))
 
   const serviceItems = [
-    {
-      id: "custom-software",
-      title: tServices('items.0.title'),
-      description: tServices('items.0.description'),
-      iconName: "code-bracket",
-      ctaLabel: tServices('items.0.cta')
-    },
-    {
-      id: "cloud-solutions",
-      title: tServices('items.1.title'),
-      description: tServices('items.1.description'),
-      iconName: "cloud",
-      ctaLabel: tServices('items.1.cta')
-    },
-    {
-      id: "cybersecurity",
-      title: tServices('items.2.title'),
-      description: tServices('items.2.description'),
-      iconName: "shield-check",
-      ctaLabel: tServices('items.2.cta')
-    },
-    {
-      id: "ai-bigdata",
-      title: tServices('items.3.title'),
-      description: tServices('items.3.description'),
-      iconName: "cpu-chip",
-      ctaLabel: tServices('items.3.cta')
-    },
-    {
-      id: "it-consulting",
-      title: tServices('items.4.title'),
-      description: tServices('items.4.description'),
-      iconName: "light-bulb",
-      ctaLabel: tServices('items.4.cta')
-    },
-    {
-      id: "devops-managed",
-      title: tServices('items.5.title'),
-      description: tServices('items.5.description'),
-      iconName: "cog-6-tooth",
-      ctaLabel: tServices('items.5.cta')
-    }
-  ]
+    'custom-software',
+    'cloud-solutions',
+    'cybersecurity',
+    'ai-bigdata',
+    'it-consulting',
+    'devops-managed',
+  ].map((id, idx) => ({
+    id,
+    title: tServices(`items.${idx}.title`),
+    description: tServices(`items.${idx}.description`),
+    ctaLabel: tServices(`items.${idx}.cta`),
+    Icon: serviceIcons[id],
+    tone: serviceTones[id],
+  }))
 
   const projectItems = (dbProjects || []).map((project, idx) => {
     let title = project.title
@@ -179,461 +133,313 @@ export default function HomePage() {
       // Fallback to static values
     }
 
-    return {
-      ...project,
-      title,
-      description,
-      category,
-      tags,
+    return { ...project, title, description, category, tags }
+  })
+
+  // Client register in the hero: real clients from the project record
+  const registerItems = projectsContent.slice(0, 5).map((project, idx) => {
+    let title = project.title
+    let category = project.category
+    try {
+      title = tProjects(`items.${idx}.title`)
+      category = tProjects(`items.${idx}.category`)
+    } catch {
+      // Fallback to static values
     }
+    return { id: project.id, title, category, logo: project.logo }
   })
 
   return (
-    <div className="space-y-24 sm:space-y-32 pb-20">
-      {/* Dynamic 3D WebGL Canvas Background */}
-      <Suspense fallback={null}>
-        <WebGLBackground />
-      </Suspense>
+    <div className="space-y-24 sm:space-y-32 pb-24">
+      {/* 1. HERO */}
+      <section className="container mx-auto px-6 min-h-[calc(100svh-80px)] flex flex-col justify-center gap-16 py-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          <FadeInSection className="lg:col-span-7 space-y-8">
+            <span className="nsr-mark">{tHero('badgeText')}</span>
 
-      {/* ═══════════════════════════════════════════
-          1. HERO SECTION
-          ═══════════════════════════════════════════ */}
-      <section className="relative min-h-[85vh] flex items-center justify-center grid-bg overflow-hidden pt-16">
-        <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-white/80 to-white dark:from-slate-950/40 dark:via-slate-950/80 dark:to-slate-950 pointer-events-none" />
-
-        {/* Ambient Glow Orbs with pulse */}
-        <motion.div
-          className="absolute top-1/4 right-1/4 w-96 h-96 bg-brand-blue/10 rounded-full blur-3xl pointer-events-none"
-          animate={{
-            scale: [1, 1.15, 1],
-            opacity: [0.5, 0.8, 0.5],
-          }}
-          transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-        />
-        <motion.div
-          className="absolute bottom-1/3 left-1/4 w-80 h-80 bg-brand-sky/15 rounded-full blur-3xl pointer-events-none"
-          animate={{
-            scale: [1, 1.2, 1],
-            opacity: [0.4, 0.7, 0.4],
-          }}
-          transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
-        />
-
-        <div className="container mx-auto px-6 relative z-10 text-start space-y-8 max-w-4xl">
-          {/* Badge — Fade in from top */}
-          <FadeInSection direction="down" distance={20} delay={0.1}>
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card dark:glass-card-dark text-xs font-bold text-brand-blue dark:text-brand-cyan shadow-sm border border-brand-sky/20">
-              <span className="w-2 h-2 rounded-full bg-brand-cyan animate-ping" />
-              <span>{tHero('badgeText')}</span>
-            </div>
-          </FadeInSection>
-
-          {/* Main Headline */}
-          <FadeInSection delay={0.2}>
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-slate-900 dark:text-white leading-tight tracking-tight">
-              {tHero('titlePrefix')}
-              <br />
-              <span className="gradient-text">
-                {tHero('titleHighlight')}
-              </span>
+            <h1 className="text-[2.25rem] sm:text-[2.75rem] xl:text-[3.25rem] font-semibold text-fg leading-[1.3] text-balance">
+              {tHero('titlePrefix')}{' '}
+              <span className="text-fg-3">{tHero('titleHighlight')}</span>
             </h1>
-          </FadeInSection>
 
-          {/* Subtitle — Fade up */}
-          <FadeInSection delay={0.4}>
-            <p className="text-slate-600 dark:text-slate-300 text-base sm:text-lg md:text-xl max-w-2xl leading-relaxed">
-              {tHero('description')}
-            </p>
-          </FadeInSection>
+            <p className="text-fg-2 text-lg leading-relaxed max-w-xl">{tHero('description')}</p>
 
-          {/* CTA Buttons — Staggered */}
-          <FadeInSection delay={0.6}>
-            <div className="flex flex-wrap items-center justify-start gap-4 pt-4">
+            <div className="flex flex-wrap items-center gap-3">
               <Link href="/#services">
-                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}>
-                  <Button variant="primary" size="lg" className="glow-hover shadow-brand-blue">
-                    {tHero('ctaPrimary')}
-                  </Button>
-                </motion.div>
+                <Button variant="primary" size="lg">
+                  {tHero('ctaPrimary')}
+                </Button>
               </Link>
               <Link href="/#contact">
-                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}>
-                  <Button variant="outline" size="lg" className="bg-white/50 dark:bg-slate-900/50 backdrop-blur-md border-brand-blue/30 text-brand-blue dark:text-brand-cyan hover:bg-brand-blue/10">
-                    {tHero('ctaSecondary')}
-                  </Button>
-                </motion.div>
+                <Button variant="outline" size="lg">
+                  {tHero('ctaSecondary')}
+                </Button>
               </Link>
             </div>
           </FadeInSection>
 
-          {/* Metrics — Animated Counters with stagger */}
-          <StaggerContainer className="pt-12 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            {statsList.map((stat) => (
-              <StaggerItem key={stat.id}>
-                <motion.div
-                  className="glass-card dark:glass-card-dark glow-border-card p-5 rounded-2xl hover:border-brand-sky/40 transition-all shadow-sm"
-                  whileHover={{ y: -4, transition: { duration: 0.2 } }}
+          {/* Moment: the client register */}
+          <FadeInSection delay={0.1} className="lg:col-span-5">
+            <div className="bg-card border border-line rounded-[20px] shadow-[0_8px_24px_rgba(0,0,0,0.06)] p-2">
+              <div className="flex items-center justify-between px-4 pt-3 pb-4">
+                <span className="nsr-mark">{isEn ? 'From our project record' : 'من سجل أعمالنا'}</span>
+                <Link
+                  href="/#projects"
+                  className="inline-flex items-center gap-1 text-[13px] text-fg-3 hover:text-fg transition-colors duration-150 ease-standard"
                 >
-                  <AnimatedCounter
-                    target={String(stat.targetNumber)}
-                    suffix={stat.suffix}
-                    className="text-3xl sm:text-4xl font-black text-brand-blue dark:text-brand-cyan block"
-                  />
-                  <div className="text-xs text-slate-600 dark:text-slate-300 font-bold mt-1">{stat.label}</div>
-                </motion.div>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
+                  {isEn ? 'All projects' : 'كل المشاريع'}
+                  <ForwardArrow className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+              <ol className="bg-bg rounded-xl border border-line divide-y divide-line">
+                {registerItems.map((item) => (
+                  <li key={item.id} className="flex items-center gap-4 px-4 py-3">
+                    <div className="w-11 h-11 rounded-lg bg-white border border-line relative shrink-0 overflow-hidden">
+                      {item.logo && (
+                        <Image src={item.logo} alt="" fill sizes="44px" className="object-contain p-1.5" unoptimized />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[15px] font-medium text-fg truncate">{item.title}</div>
+                      <div className="text-[13px] text-fg-3 truncate">{item.category}</div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </FadeInSection>
         </div>
+
+        {/* Key figures */}
+        <dl className="grid grid-cols-2 md:grid-cols-4 border-y border-line">
+          {statsList.map((stat, idx) => (
+            <div
+              key={stat.id}
+              className={`py-6 px-4 sm:px-6 border-line ${idx % 2 === 1 ? 'border-s' : ''} ${idx > 0 ? 'md:border-s' : ''} ${idx > 1 ? 'border-t md:border-t-0' : ''}`}
+            >
+              <dt className="sr-only">{stat.label}</dt>
+              <dd>
+                <AnimatedCounter
+                  target={String(stat.targetNumber)}
+                  suffix={stat.suffix}
+                  className="inline-block text-[2rem] sm:text-4xl font-medium text-fg leading-none"
+                />
+                <span className="block text-sm text-fg-2 mt-3">{stat.label}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
-      {/* ═══════════════════════════════════════════
-          2. SERVICES SECTION — Stagger Cards
-          ═══════════════════════════════════════════ */}
+      {/* 2. SERVICES */}
       <section id="services" className="container mx-auto px-6 scroll-mt-28">
-        <FadeInSection>
-          <SectionHeader
-            label={tServices('label')}
-            title={tServices('title')}
-            description={tServices('description')}
-          />
-        </FadeInSection>
+        <SectionHeader label={tServices('label')} title={tServices('title')} description={tServices('description')} />
 
-        <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {serviceItems.map((service, idx) => (
-            <StaggerItem key={service.id || idx}>
-              <motion.div whileHover={{ y: -8, transition: { duration: 0.25 } }}>
-                <Card variant="glass" interactive={true} className="flex flex-col justify-between p-7 h-full">
-                  <div>
-                    <CardIcon color={idx % 3 === 0 ? 'blue' : idx % 3 === 1 ? 'sky' : 'cyan'}>
-                      <span className="text-2xl">{getIconEmoji(service.iconName)}</span>
-                    </CardIcon>
-                    <h3 className="text-xl font-bold text-slate-900 mb-3">{service.title}</h3>
-                    <p className="text-slate-600 text-sm leading-relaxed mb-6">{service.description}</p>
-                  </div>
-                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-brand-sky hover:text-brand-blue cursor-pointer transition-colors">
-                    <Link href="#contact" className="inline-flex items-center gap-2">
-                      <span>{service.ctaLabel}</span>
-                      <span>→</span>
-                    </Link>
-                  </div>
-                </Card>
-              </motion.div>
+        <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-line border border-line rounded-2xl overflow-hidden">
+          {serviceItems.map(({ id, title, description, ctaLabel, Icon, tone }) => (
+            <StaggerItem key={id} className={`${tone} tone-surface tone-card`}>
+              <div className="flex flex-col h-full p-6 sm:p-8">
+                <span className="tone-chip w-10 h-10 rounded-[10px] flex items-center justify-center mb-6">
+                  <Icon className="w-5 h-5" strokeWidth={1.5} aria-hidden />
+                </span>
+                <h3 className="text-lg font-semibold text-fg mb-2">{title}</h3>
+                <p className="text-fg-2 text-sm leading-relaxed mb-6 flex-1">{description}</p>
+                <Link
+                  href="/#contact"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:opacity-80 transition-opacity duration-150 ease-standard self-start"
+                >
+                  {ctaLabel}
+                  <ForwardArrow />
+                </Link>
+              </div>
             </StaggerItem>
           ))}
         </StaggerContainer>
       </section>
 
-      {/* ═══════════════════════════════════════════
-          3. PROJECTS SECTION — Scale Reveal Cards
-          ═══════════════════════════════════════════ */}
+      {/* 3. PROJECTS */}
       <section id="projects" className="container mx-auto px-6 scroll-mt-28">
-        <FadeInSection>
-          <SectionHeader
-            label={tProjects('label')}
-            title={tProjects('title')}
-            description={tProjects('description')}
-          />
-        </FadeInSection>
+        <SectionHeader label={tProjects('label')} title={tProjects('title')} description={tProjects('description')} />
 
-        <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {projectItems.map((project) => (
             <StaggerItem key={project.id}>
-              <motion.div whileHover={{ y: -6, transition: { duration: 0.25 } }}>
-                <ProjectCard
-                  id={project.id}
-                  title={project.title}
-                  description={project.description}
-                  category={project.category}
-                  iconName={project.iconName}
-                  logo={project.logo}
-                  tags={project.tags}
-                />
-              </motion.div>
+              <ProjectCard
+                id={project.id}
+                title={project.title}
+                description={project.description}
+                category={project.category}
+                iconName={project.iconName}
+                logo={project.logo}
+                tags={project.tags}
+              />
             </StaggerItem>
           ))}
         </StaggerContainer>
       </section>
 
-      {/* ═══════════════════════════════════════════
-          4. ABOUT US — Slide from left/right
-          ═══════════════════════════════════════════ */}
-      <section id="about" className="bg-slate-900 text-white py-24 relative overflow-hidden grid-bg scroll-mt-28">
-        <motion.div
-          className="absolute top-1/3 left-0 w-96 h-96 bg-brand-blue/20 rounded-full blur-3xl pointer-events-none"
-          animate={{
-            scale: [1, 1.1, 1],
-            x: [0, 20, 0],
-          }}
-          transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-        />
+      {/* 4. ABOUT */}
+      <section id="about" className="bg-band text-white py-24 scroll-mt-28">
+        <div className="container mx-auto px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+            <FadeInSection className="lg:col-span-7 space-y-6">
+              <span className="nsr-mark text-white/60 [--accent:#1cbce8]">{tAbout('sectionTag')}</span>
+              <h2 className="text-[1.75rem] sm:text-4xl font-semibold leading-[1.35] text-white">{tAbout('title')}</h2>
 
-        <div className="container mx-auto px-6 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            {/* Main Text Content */}
-            <FadeInSection direction="right" className="lg:col-span-7 space-y-6">
-              <span className="px-3.5 py-1 rounded-full bg-brand-sky/20 border border-brand-sky/40 text-brand-cyan text-xs font-bold inline-block">
-                {tAbout('sectionTag')}
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold leading-tight text-white">
-                {tAbout('title')}
-              </h2>
-
-              <div className="space-y-4 text-slate-300 text-sm sm:text-base leading-relaxed">
-                <FadeInSection delay={0.1}>
-                  <p>{tAbout('p1')}</p>
-                </FadeInSection>
-                <FadeInSection delay={0.2}>
-                  <p>{tAbout('p2')}</p>
-                </FadeInSection>
+              <div className="space-y-4 text-white/70 text-base leading-[1.8] max-w-2xl">
+                <p>{tAbout('p1')}</p>
+                <p>{tAbout('p2')}</p>
               </div>
 
-              {/* Core Values */}
-              <StaggerContainer className="pt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <ul className="pt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-8">
                 {[0, 1, 2, 3].map((index) => (
-                  <StaggerItem key={index}>
-                    <motion.div
-                      className="flex items-center gap-3 bg-slate-800/70 p-3 rounded-xl border border-slate-700/80"
-                      whileHover={{ borderColor: 'rgba(28, 188, 232, 0.5)', x: -4, transition: { duration: 0.2 } }}
-                    >
-                      <span className="w-6 h-6 rounded-full bg-brand-cyan/20 text-brand-cyan flex items-center justify-center text-xs font-bold">
-                        ✓
-                      </span>
-                      <span className="text-xs font-semibold text-slate-200">{tAbout(`coreValues.${index}`)}</span>
-                    </motion.div>
-                  </StaggerItem>
+                  <li key={index} className="flex items-center gap-3 py-3 border-t border-white/[0.08] text-sm text-white/80">
+                    <Check className="w-4 h-4 text-brand-sky shrink-0" strokeWidth={1.5} aria-hidden />
+                    {tAbout(`coreValues.${index}`)}
+                  </li>
                 ))}
-              </StaggerContainer>
+              </ul>
             </FadeInSection>
 
-            {/* Vision & Mission Card */}
-            <ScaleReveal className="lg:col-span-5" delay={0.3}>
-              <motion.div
-                className="glass-card-dark p-8 rounded-3xl border border-slate-700/80 space-y-6 shadow-2xl relative"
-                whileHover={{
-                  borderColor: 'rgba(0, 255, 255, 0.3)',
-                  boxShadow: '0 25px 50px -12px rgba(28, 188, 232, 0.15)',
-                  transition: { duration: 0.3 },
-                }}
-              >
-                <div className="inline-block px-3 py-1 rounded-lg bg-brand-blue/30 text-brand-sky text-xs font-bold">
-                  {tAbout('visionCard.tag')}
-                </div>
-                <h3 className="text-2xl font-bold text-white leading-snug">
-                  {tAbout('visionCard.headline')}
-                </h3>
-                <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-800 text-center">
-                  <motion.div className="p-2 bg-slate-800/50 rounded-xl" whileHover={{ scale: 1.08, transition: { duration: 0.2 } }}>
-                    <div className="text-xl font-extrabold text-brand-cyan">{tAbout('visionCard.m1Value')}</div>
-                    <div className="text-[10px] text-slate-400 font-medium mt-1">{tAbout('visionCard.m1Label')}</div>
-                  </motion.div>
-                  <motion.div className="p-2 bg-slate-800/50 rounded-xl" whileHover={{ scale: 1.08, transition: { duration: 0.2 } }}>
-                    <div className="text-xl font-extrabold text-brand-cyan">{tAbout('visionCard.m2Value')}</div>
-                    <div className="text-[10px] text-slate-400 font-medium mt-1">{tAbout('visionCard.m2Label')}</div>
-                  </motion.div>
-                  <motion.div className="p-2 bg-slate-800/50 rounded-xl" whileHover={{ scale: 1.08, transition: { duration: 0.2 } }}>
-                    <div className="text-xl font-extrabold text-brand-cyan">{tAbout('visionCard.m3Value')}</div>
-                    <div className="text-[10px] text-slate-400 font-medium mt-1">{tAbout('visionCard.m3Label')}</div>
-                  </motion.div>
-                </div>
-              </motion.div>
-            </ScaleReveal>
+            <FadeInSection delay={0.1} className="lg:col-span-5">
+              <div className="bg-white/[0.03] border border-white/[0.08] rounded-[20px] p-8 space-y-6">
+                <span className="text-sm text-white/60">{tAbout('visionCard.tag')}</span>
+                <p className="text-2xl font-medium text-white leading-snug">{tAbout('visionCard.headline')}</p>
+                <dl className="divide-y divide-white/[0.08] border-t border-white/[0.08]">
+                  {[1, 2, 3].map((m) => (
+                    <div key={m} className="flex items-baseline gap-4 py-4">
+                      <dt className="sr-only">{tAbout(`visionCard.m${m}Label`)}</dt>
+                      <dd className="w-20 shrink-0 text-[1.75rem] font-medium text-white tabular-nums leading-none">
+                        <bdi dir="ltr">{tAbout(`visionCard.m${m}Value`)}</bdi>
+                      </dd>
+                      <dd className="text-sm text-white/60 leading-snug">{tAbout(`visionCard.m${m}Label`)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </FadeInSection>
           </div>
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════
-          5. PARTNERS — Stagger Cards
-          ═══════════════════════════════════════════ */}
-      <section id="partners" className="bg-slate-50 py-20 border-y border-slate-200/80 scroll-mt-28">
-        <div className="container mx-auto px-6 space-y-12">
-          <FadeInSection>
-            <SectionHeader
-              label={tPartners('label')}
-              title={tPartners('title')}
-              description={tPartners('subtitle')}
-            />
-          </FadeInSection>
-
-          <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {(partnersContent?.partnersList ?? []).slice(0, 8).map((partner, index) => (
-              <StaggerItem key={partner.name + index}>
-                <motion.div whileHover={{ y: -6, transition: { duration: 0.25 } }}>
-                  <PartnerCard
-                    name={partner.name}
-                    logo={partner.logo}
-                    category={partner.category}
-                    description={partner.description}
-                    descriptionEn={partner.descriptionEn}
-                    compact={false}
-                  />
-                </motion.div>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
-
-          <FadeInSection delay={0.2}>
-            <div className="text-center pt-4">
-              <Link href="/partners">
-                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }} className="inline-block">
-                  <Button variant="secondary" size="md">
-                    {tPartners('title')} →
-                  </Button>
-                </motion.div>
-              </Link>
-            </div>
-          </FadeInSection>
+      {/* 5. PARTNERS */}
+      <section id="partners" className="container mx-auto px-6 scroll-mt-28">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <SectionHeader
+            label={tPartners('label')}
+            title={tPartners('title')}
+            description={tPartners('subtitle')}
+            className="mb-0"
+          />
+          <Link href="/partners" className="shrink-0">
+            <Button variant="secondary" size="md">
+              {isEn ? 'All partners' : 'كل الشركاء'}
+              <ForwardArrow />
+            </Button>
+          </Link>
         </div>
+
+        <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {(partnersContent?.partnersList ?? []).slice(0, 8).map((partner, index) => (
+            <StaggerItem key={partner.name + index}>
+              <PartnerCard
+                name={partner.name}
+                logo={partner.logo}
+                category={partner.category}
+                description={partner.description}
+                descriptionEn={partner.descriptionEn}
+                compact={false}
+              />
+            </StaggerItem>
+          ))}
+        </StaggerContainer>
       </section>
 
-      {/* ═══════════════════════════════════════════
-          6. NEWS — Stagger Cards
-          ═══════════════════════════════════════════ */}
+      {/* 6. NEWS */}
       <section className="container mx-auto px-6">
-        <FadeInSection>
-          <SectionHeader
-            label={tNews('label')}
-            title={tNews('title')}
-            description={tNews('subtitle')}
-          />
-        </FadeInSection>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <SectionHeader label={tNews('label')} title={tNews('title')} description={tNews('subtitle')} className="mb-0" />
+          <Link href="/news" className="shrink-0">
+            <Button variant="secondary" size="md">
+              {isEn ? 'All news' : 'كل الأخبار'}
+              <ForwardArrow />
+            </Button>
+          </Link>
+        </div>
 
-        <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {publishedNews.map((news) => {
-            const isEn = locale === 'en'
             const newsCategory = isEn && news.categoryEn ? news.categoryEn : news.category
             const newsTitle = isEn && news.titleEn ? news.titleEn : news.title
             const newsSummary = isEn && news.summaryEn ? news.summaryEn : news.summary
 
             return (
               <StaggerItem key={news.id}>
-                <motion.div whileHover={{ y: -6, transition: { duration: 0.25 } }}>
-                  <Card variant="glass" interactive={true} className="flex flex-col justify-between h-full">
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="px-3 py-1 rounded-full bg-brand-sky/10 text-brand-sky font-bold">
-                          {newsCategory}
-                        </span>
-                        <span className="text-slate-400">{news.date}</span>
-                      </div>
-                      <h3 className="text-lg font-bold text-slate-900 dark:text-white line-clamp-2 hover:text-brand-blue dark:hover:text-brand-cyan transition-colors">
-                        <Link href={`/news/${news.slug || news.id}`}>{newsTitle}</Link>
-                      </h3>
-                      <p className="text-slate-600 dark:text-slate-300 text-sm line-clamp-3 leading-relaxed">{newsSummary}</p>
-                    </div>
-
-                    <div className="pt-6 mt-6 border-t border-slate-100 dark:border-slate-800">
-                      <Link
-                        href={`/news/${news.slug || news.id}`}
-                        className="inline-flex items-center gap-2 text-xs font-bold text-brand-blue dark:text-brand-cyan hover:text-brand-sky transition-colors"
-                      >
-                        <span>{tNews('readMore')}</span>
-                        <span className="ltr:rotate-180">←</span>
-                      </Link>
-                    </div>
-                  </Card>
-                </motion.div>
+                <article className="bg-card border border-line rounded-2xl p-6 flex flex-col h-full transition-[border-color] duration-150 ease-standard hover:border-line-strong">
+                  <div className="flex items-center justify-between gap-3 text-[13px] text-fg-3 mb-4">
+                    <span className="text-accent">{newsCategory}</span>
+                    <span className="tabular-nums">{news.date}</span>
+                  </div>
+                  <h3 className="text-lg font-semibold text-fg leading-snug line-clamp-2 mb-3">
+                    <Link href={`/news/${news.slug || news.id}`} className="hover:text-accent transition-colors duration-150 ease-standard">
+                      {newsTitle}
+                    </Link>
+                  </h3>
+                  <p className="text-fg-2 text-sm line-clamp-3 leading-relaxed flex-1">{newsSummary}</p>
+                  <Link
+                    href={`/news/${news.slug || news.id}`}
+                    className="mt-6 pt-4 border-t border-line inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:opacity-80 transition-opacity duration-150 ease-standard"
+                  >
+                    {tNews('readMore')}
+                    <ForwardArrow />
+                  </Link>
+                </article>
               </StaggerItem>
             )
           })}
         </StaggerContainer>
-
-        <FadeInSection delay={0.2}>
-          <div className="text-center mt-12">
-            <Link href="/news">
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }} className="inline-block">
-                <Button variant="secondary" size="md">
-                  {locale === 'en' ? 'View All News' : 'عرض جميع الأخبار'}
-                </Button>
-              </motion.div>
-            </Link>
-          </div>
-        </FadeInSection>
       </section>
 
-      {/* ═══════════════════════════════════════════
-          7. CONTACT — Scale Reveal + FadeIn
-          ═══════════════════════════════════════════ */}
+      {/* 7. CONTACT */}
       <section id="contact" className="container mx-auto px-6 scroll-mt-28">
-        <ScaleReveal>
-          <div className="glass-card-dark p-8 md:p-12 rounded-3xl relative overflow-hidden shadow-2xl border border-slate-800">
-            <motion.div
-              className="absolute top-0 left-0 w-64 h-64 bg-brand-cyan/10 rounded-full blur-3xl pointer-events-none"
-              animate={{
-                scale: [1, 1.3, 1],
-                opacity: [0.3, 0.6, 0.3],
-              }}
-              transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-            />
+        <div className="bg-card border border-line rounded-[20px] p-6 sm:p-10 lg:p-12">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+            <div className="space-y-6">
+              <span className="nsr-mark">{tContact('label')}</span>
+              <h2 className="section-title">{tContact('title')}</h2>
+              <p className="text-fg-2 text-base leading-relaxed max-w-md">{tContact('subtitle')}</p>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center relative z-10">
-              {/* Contact Panel Left */}
-              <FadeInSection direction="right">
-                <div className="space-y-6">
-                  <span className="text-brand-cyan font-bold tracking-widest text-xs uppercase px-3 py-1 rounded-full bg-slate-800 border border-slate-700">
-                    {tContact('label')}
-                  </span>
-                  <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
-                    {tContact('title')}
-                  </h2>
-                  <p className="text-slate-300 text-sm leading-relaxed">
-                    {tContact('subtitle')}
-                  </p>
-
-                  <div className="space-y-4 pt-4 text-slate-300 text-sm">
-                    <motion.div
-                      className="flex items-start gap-3 bg-slate-900/60 p-3.5 rounded-xl border border-slate-800"
-                      whileHover={{ borderColor: 'rgba(28, 188, 232, 0.4)', x: -3, transition: { duration: 0.2 } }}
-                    >
-                      <span className="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-brand-cyan shrink-0">📍</span>
-                      <div>
-                        <div className="font-bold text-white text-xs mb-0.5">{tContact('mainOfficeTitle')}</div>
-                        <div className="text-xs text-slate-400 leading-normal">{tContact('mainOfficeAddr')}</div>
-                      </div>
-                    </motion.div>
-
-                    <motion.div
-                      className="flex items-start gap-3 bg-slate-900/60 p-3.5 rounded-xl border border-slate-800"
-                      whileHover={{ borderColor: 'rgba(28, 188, 232, 0.4)', x: -3, transition: { duration: 0.2 } }}
-                    >
-                      <span className="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-brand-cyan shrink-0">📍</span>
-                      <div>
-                        <div className="font-bold text-white text-xs mb-0.5">{tContact('secOfficeTitle')}</div>
-                        <div className="text-xs text-slate-400 leading-normal">{tContact('secOfficeAddr')}</div>
-                      </div>
-                    </motion.div>
-
-                    <div className="flex flex-wrap items-center gap-6 pt-2">
-                      <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-lg bg-slate-800 flex items-center justify-center text-brand-blue text-xs">📞</span>
-                        <a href="tel:00218912243773" dir="ltr" className="text-xs font-bold text-slate-200 hover:text-brand-sky">
-                          00218 91 2243 773
-                        </a>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-lg bg-slate-800 flex items-center justify-center text-brand-sky text-xs">📧</span>
-                        <a href="mailto:info@nsr-it.com" className="text-xs font-bold text-slate-200 hover:text-brand-sky">
-                          info@nsr-it.com
-                        </a>
-                      </div>
+              <ul className="pt-2 divide-y divide-line border-y border-line">
+                {[
+                  { Icon: MapPin, title: tContact('mainOfficeTitle'), value: tContact('mainOfficeAddr') },
+                  { Icon: MapPin, title: tContact('secOfficeTitle'), value: tContact('secOfficeAddr') },
+                  { Icon: Clock, title: tContact('workingHoursLabel'), value: tContact('workingHoursValue') },
+                ].map(({ Icon, title, value }) => (
+                  <li key={title} className="flex items-start gap-3 py-4">
+                    <Icon className="w-[18px] h-[18px] text-fg-3 mt-0.5 shrink-0" strokeWidth={1.5} aria-hidden />
+                    <div>
+                      <div className="text-sm font-medium text-fg">{title}</div>
+                      <div className="text-sm text-fg-2 leading-relaxed">{value}</div>
                     </div>
+                  </li>
+                ))}
+              </ul>
 
-                    <div className="text-xs text-slate-400 pt-1">
-                      <span className="text-slate-300 font-bold">{tContact('workingHoursLabel')}</span>{' '}
-                      {tContact('workingHoursValue')}
-                    </div>
-                  </div>
-                </div>
-              </FadeInSection>
-
-              {/* Contact Form Right */}
-              <FadeInSection direction="left" delay={0.2}>
-                <ContactForm />
-              </FadeInSection>
+              <div className="flex flex-wrap items-center gap-x-8 gap-y-3 text-sm">
+                <a href="tel:00218912243773" className="inline-flex items-center gap-2 text-fg hover:text-accent transition-colors duration-150 ease-standard">
+                  <Phone className="w-[18px] h-[18px] text-fg-3" strokeWidth={1.5} aria-hidden />
+                  <bdi dir="ltr" className="tabular-nums">00218 91 2243 773</bdi>
+                </a>
+                <a href="mailto:info@nsr-it.com" className="inline-flex items-center gap-2 text-fg hover:text-accent transition-colors duration-150 ease-standard">
+                  <Mail className="w-[18px] h-[18px] text-fg-3" strokeWidth={1.5} aria-hidden />
+                  <bdi>info@nsr-it.com</bdi>
+                </a>
+              </div>
             </div>
+
+            <ContactForm />
           </div>
-        </ScaleReveal>
+        </div>
       </section>
     </div>
   )

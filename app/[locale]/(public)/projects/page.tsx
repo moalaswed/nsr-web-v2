@@ -1,18 +1,18 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useLocale, useTranslations } from 'next-intl'
+import { useLocale } from 'next-intl'
+import { Search } from 'lucide-react'
 import { getProjectsListAction } from '@/app/actions/projects'
 import { ProjectItem } from '@/content/types'
-import { projectsContent } from '@/content/projects'
 import { ProjectCard } from '@/components/ui/ProjectCard'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
+import { PageHeader, FilterChips } from '@/components/ui/PageHeader'
 
 export default function PublicProjectsPage() {
   const locale = useLocale()
   const isEn = locale === 'en'
-  const tProjects = useTranslations('Projects')
 
   const categories = isEn
     ? [
@@ -37,7 +37,7 @@ export default function PublicProjectsPage() {
   const [activeCategory, setActiveCategory] = useState(isEn ? 'All' : 'الكل')
   const [searchQuery, setSearchQuery] = useState('')
 
-  // Fetch dynamic projects from SQLite on mount
+  // Fetch dynamic projects from the database on mount
   useEffect(() => {
     async function loadProjects() {
       try {
@@ -62,73 +62,43 @@ export default function PublicProjectsPage() {
   })
 
   return (
-    <div className="space-y-16 pb-20">
-      {/* HERO SECTION WITH AMBIENT GLOW */}
-      <section className="relative py-20 bg-slate-900 text-white grid-bg overflow-hidden border-b border-slate-800">
-        <div className="absolute top-1/2 right-1/4 w-96 h-96 bg-brand-blue/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-1/3 w-80 h-80 bg-brand-sky/20 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="container mx-auto px-6 relative z-10 text-center space-y-6 max-w-4xl">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-800/80 border border-brand-sky/30 text-xs font-bold text-brand-cyan shadow-sm">
-            <span>🚀 {isEn ? 'National Projects Portfolio' : 'أعمالنا وقصص نجاحنا الوطنية'}</span>
-          </div>
-
-          <h1 className="text-4xl sm:text-5xl font-black leading-tight tracking-tight">
-            {isEn ? (
-              <>
-                Strategic Tech Solutions for <span className="gradient-text">Libyan Enterprise</span>
-              </>
-            ) : (
-              <>
-                مشاريع تقنية غيرت مسار عملائنا في <span className="gradient-text">القطاعات السيادية والنفطية</span>
-              </>
-            )}
-          </h1>
-
-          <p className="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-            {isEn
-              ? 'Explore our completed national technology initiatives delivering digital transformation across government, oil, and educational sectors.'
-              : 'استعرض سجل إنجازاتنا في تنفيذ الحلول التقنية المتقدمة، توريد المعدات، وتجهيز الأنظمة الذكية للجهات الكبرى في ليبيا.'}
-          </p>
-
-          {/* SEARCH & FILTER BAR INSIDE HERO */}
-          <div className="pt-6 max-w-4xl mx-auto">
-            <div className="glass-card-dark p-4 rounded-2xl border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4 shadow-2xl">
-              {/* Category Pills */}
-              <div className="flex flex-wrap items-center justify-center gap-2 w-full md:w-auto">
-                {categories.map((cat) => (
-                  <button
-                    key={cat}
-                    onClick={() => setActiveCategory(cat)}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                      activeCategory === cat
-                        ? 'bg-brand-blue text-white shadow-md shadow-brand-blue/30'
-                        : 'bg-slate-800/80 text-slate-400 hover:text-white hover:bg-slate-800'
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-
-              {/* Search Bar */}
-              <div className="w-full md:w-64">
-                <Input
-                  placeholder={isEn ? 'Search projects...' : 'ابحث في المشاريع...'}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="bg-slate-950/70 text-white placeholder-slate-500 border-slate-800 text-xs"
-                />
-              </div>
-            </div>
+    <div className="space-y-12 pb-24">
+      <PageHeader
+        label={isEn ? 'Projects' : 'المشاريع'}
+        title={isEn ? 'Our projects across government and oil sectors' : 'مشاريعنا في القطاع الحكومي وقطاع النفط'}
+        description={
+          isEn
+            ? 'Technology projects delivered for government, oil and education institutions in Libya, from equipment supply to digital archiving'
+            : 'سجل المشاريع التقنية التي نفذناها للجهات الحكومية والنفطية والتعليمية في ليبيا، من توريد المعدات إلى الأرشفة الرقمية'
+        }
+      >
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <FilterChips
+            options={categories.map((c) => ({ key: c, label: c }))}
+            active={activeCategory}
+            onChange={setActiveCategory}
+          />
+          <div className="relative w-full lg:w-64 shrink-0">
+            <Search
+              className="w-4 h-4 text-fg-3 absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none"
+              strokeWidth={1.5}
+              aria-hidden
+            />
+            <Input
+              type="search"
+              aria-label={isEn ? 'Search projects' : 'بحث في المشاريع'}
+              placeholder={isEn ? 'Search projects' : 'بحث في المشاريع'}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="ps-9"
+            />
           </div>
         </div>
-      </section>
+      </PageHeader>
 
-      {/* PROJECTS CARDS GRID */}
       <section className="container mx-auto px-6">
         {filteredProjects.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredProjects.map((project) => (
               <ProjectCard
                 key={project.id}
@@ -143,9 +113,9 @@ export default function PublicProjectsPage() {
             ))}
           </div>
         ) : (
-          <div className="glass-card p-12 text-center text-slate-500 rounded-2xl max-w-xl mx-auto">
-            <p className="text-base font-bold">
-              {isEn ? 'No projects matching your search query.' : 'لم نجد أي مشاريع تنطبق عليها شروط البحث الحالية.'}
+          <div className="border border-dashed border-line-strong rounded-2xl p-12 text-center max-w-xl mx-auto">
+            <p className="text-base text-fg-2">
+              {isEn ? 'No projects match your search' : 'لا توجد مشاريع تطابق البحث'}
             </p>
             <Button
               variant="ghost"
@@ -154,9 +124,9 @@ export default function PublicProjectsPage() {
                 setActiveCategory(isEn ? 'All' : 'الكل')
                 setSearchQuery('')
               }}
-              className="mt-4 text-brand-blue dark:text-brand-cyan"
+              className="mt-4"
             >
-              {isEn ? 'View All Projects' : 'عرض كافة المشاريع'}
+              {isEn ? 'Show all projects' : 'عرض كل المشاريع'}
             </Button>
           </div>
         )}

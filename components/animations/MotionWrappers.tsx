@@ -9,6 +9,7 @@ import { motion, type Variants, useInView } from 'framer-motion'
    ──────────────────────────────────────────── */
 
 const defaultViewport = { once: true, amount: 0.15 as const }
+const EASE = [0.22, 1, 0.36, 1] as const
 
 /* ───── FadeInSection ───── */
 interface FadeInSectionProps {
@@ -32,7 +33,7 @@ export function FadeInSection({
   className,
   delay = 0,
   direction = 'up',
-  distance = 40,
+  distance = 12,
   style,
 }: FadeInSectionProps) {
   const dir = directionMap[direction]
@@ -45,19 +46,17 @@ export function FadeInSection({
         opacity: 0,
         x: (dir.x ?? 0) * distance,
         y: (dir.y ?? 0) * distance,
-        filter: 'blur(4px)',
       }}
       whileInView={{
         opacity: 1,
         x: 0,
         y: 0,
-        filter: 'blur(0px)',
       }}
       viewport={defaultViewport}
       transition={{
-        duration: 0.7,
+        duration: 0.45,
         delay,
-        ease: [0.25, 0.46, 0.45, 0.94],
+        ease: EASE,
       }}
     >
       {children}
@@ -70,8 +69,8 @@ const staggerContainerVariants: Variants = {
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.08,
-      delayChildren: 0.1,
+      staggerChildren: 0.05,
+      delayChildren: 0.05,
     },
   },
 }
@@ -79,16 +78,14 @@ const staggerContainerVariants: Variants = {
 const staggerItemVariants: Variants = {
   hidden: {
     opacity: 0,
-    y: 30,
-    filter: 'blur(4px)',
+    y: 8,
   },
   visible: {
     opacity: 1,
     y: 0,
-    filter: 'blur(0px)',
     transition: {
-      duration: 0.55,
-      ease: [0.25, 0.46, 0.45, 0.94],
+      duration: 0.4,
+      ease: EASE,
     },
   },
 }
@@ -139,13 +136,13 @@ export function ScaleReveal({ children, className, delay = 0 }: ScaleRevealProps
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, scale: 0.88, filter: 'blur(6px)' }}
-      whileInView={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+      initial={{ opacity: 0, y: 12 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={defaultViewport}
       transition={{
-        duration: 0.6,
+        duration: 0.45,
         delay,
-        ease: [0.16, 1, 0.3, 1],
+        ease: EASE,
       }}
     >
       {children}
@@ -239,16 +236,9 @@ export function AnimatedCounter({ target, suffix = '', className }: AnimatedCoun
   }, [isInView, numericTarget])
 
   return (
-    <motion.span
-      ref={ref}
-      className={className}
-      initial={{ opacity: 0, scale: 0.5 }}
-      whileInView={{ opacity: 1, scale: 1 }}
-      viewport={{ once: true, amount: 0.5 }}
-      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-    >
+    <span ref={ref} dir="ltr" className={className} style={{ fontVariantNumeric: 'tabular-nums' }}>
       {count}{suffix}
-    </motion.span>
+    </span>
   )
 }
 

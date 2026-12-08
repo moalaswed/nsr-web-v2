@@ -1,27 +1,59 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import Image from 'next/image'
 import { Link, usePathname } from '@/i18n/routing'
 import { motion, AnimatePresence } from 'framer-motion'
-import { useTranslations } from 'next-intl'
+import { useTranslations, useLocale } from 'next-intl'
+import { Menu, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { siteConfig, heroContent } from '@/lib/content'
 
+const EASE = [0.22, 1, 0.36, 1] as const
+
+// Each header group is its own quiet surface floating over the page:
+// 56px tall, 16px radius, 6px inner padding, so inner items take 10px (16 − 6)
+const GROUP =
+  'pointer-events-auto h-14 flex items-center p-1.5 rounded-2xl bg-card border border-line shadow-[0_1px_2px_rgba(17,24,39,0.04),0_6px_20px_rgba(17,24,39,0.05)]'
+// Language and theme controls sized to the group, without their own outline
+const TOOL = 'h-10 min-w-10 rounded-[10px] border-0'
+
+function Brand({ onClick }: { onClick?: () => void }) {
+  return (
+    <Link href="/" onClick={onClick} className="flex items-center gap-2.5 shrink-0 rounded-lg">
+      <span className="relative w-9 h-9 shrink-0">
+        <Image
+          src="/images/logo/nsr-logo-dark.png"
+          alt="NSR IT International"
+          fill
+          sizes="36px"
+          className="object-contain dark:brightness-0 dark:invert"
+          priority
+        />
+      </span>
+      <span className="flex flex-col leading-tight">
+        <span className="font-semibold text-fg text-[17px]">
+          {siteConfig?.shortName || siteConfig?.name || 'نسر العالمية'}
+        </span>
+        <span className="text-[11px] text-fg-3" dir="ltr">
+          NSR IT International
+        </span>
+      </span>
+    </Link>
+  )
+}
+
 export function Navbar() {
-  const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const pathname = usePathname()
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20)
-    window.addEventListener('scroll', onScroll)
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
+  const locale = useLocale()
+  const isEn = locale === 'en'
   const t = useTranslations('Navbar')
+
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
 
   const fullNavLinks = [
     { label: t('home'), href: '/' },
@@ -30,136 +62,194 @@ export function Navbar() {
     { label: t('projects'), href: '/#projects' },
     { label: t('about'), href: '/#about' },
     { label: t('contact'), href: '/#contact' },
-    { label: t('partners'), href: '/partners' }
+    { label: t('partners'), href: '/partners' },
   ]
 
-  return (
-    <motion.nav
-      initial={{ y: -100, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
-      className={`fixed top-0 left-0 right-0 z-50 glass-nav transition-all duration-300 ${
-        scrolled ? 'shadow-md border-b border-brand-sky/20 bg-white/90 dark:bg-slate-950/90 dark:border-slate-800' : ''
-      }`}
-    >
-      <div className="container mx-auto px-6 h-20 flex items-center justify-between">
-        {/* Logo & Brand Name */}
-        <Link href="/" className="group flex items-center gap-3">
-          <div className="relative w-11 h-11 shrink-0 group-hover:scale-105 transition-transform duration-300">
-            <Image
-              src="/images/logo/nsr-logo-dark.png"
-              alt="NSR IT International Logo"
-              fill
-              sizes="44px"
-              className="object-contain"
-              priority
-            />
-          </div>
-          <div className="flex flex-col">
-            <span className="font-extrabold text-slate-900 dark:text-white text-lg leading-tight tracking-tight group-hover:text-brand-blue transition-colors">
-              {siteConfig?.shortName || siteConfig?.name || 'نسر العالمية'}
-            </span>
-            <span className="text-[10px] text-brand-sky font-bold tracking-wider uppercase">
-              {siteConfig?.nameEn || 'NSR IT INTERNATIONAL'}
-            </span>
-          </div>
-        </Link>
+  const contactHref = heroContent?.ctaSecondary?.href || '/#contact'
 
-        {/* Desktop Links */}
-        <div className="hidden lg:flex items-center gap-8 font-medium text-sm text-slate-700 dark:text-slate-200">
-          {fullNavLinks.map((link) => {
-            const isActive = pathname === link.href || (link.href !== '/' && pathname.startsWith(link.href))
-            return (
-              <Link
-                key={link.href + link.label}
-                href={link.href}
-                className={isActive ? 'nav-link nav-link-active' : 'nav-link hover:text-brand-sky transition-colors'}
-              >
-                {link.label}
-              </Link>
-            )
-          })}
+  const isActive = (href: string) =>
+    pathname === href || (href !== '/' && !href.includes('#') && pathname.startsWith(href))
+
+  const closeMenu = useCallback(() => {
+    setMenuOpen(false)
+    toggleRef.current?.focus()
+  }, [])
+
+  // While the drawer is open: lock page scroll, close on Escape, move focus inside
+  useEffect(() => {
+    if (!menuOpen) return
+    const root = document.documentElement
+    const prevOverflow = root.style.overflow
+    root.style.overflow = 'hidden'
+    closeRef.current?.focus()
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeMenu()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      root.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [menuOpen, closeMenu])
+
+  // Drawer enters from the inline start: the right edge in Arabic, the left in English
+  const offscreenX = isEn ? '-100%' : '100%'
+
+  return (
+    <header className="fixed top-0 inset-x-0 z-50 pointer-events-none">
+      <div className="container mx-auto px-3 sm:px-6 pt-3 flex items-center justify-between gap-3">
+        {/* Group 1: identity + navigation */}
+        <div className={`${GROUP} min-w-0 gap-1 ps-2 sm:ps-3`}>
+          {/* Menu button (below xl) */}
+          <button
+            ref={toggleRef}
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            className="xl:hidden w-10 h-10 flex items-center justify-center rounded-[10px] text-fg-2 hover:text-fg hover:bg-raised transition-colors duration-150 ease-standard shrink-0"
+            aria-label={isEn ? 'Open menu' : 'فتح القائمة'}
+            aria-expanded={menuOpen}
+            aria-controls="site-drawer"
+          >
+            <Menu className="w-5 h-5" strokeWidth={1.5} aria-hidden />
+          </button>
+
+          <Brand />
+
+          {/* Desktop links (xl and up) */}
+          <nav aria-label={isEn ? 'Main' : 'التنقل الرئيسي'} className="hidden xl:flex items-center gap-0.5 ms-5 ps-5 border-s border-line">
+            {fullNavLinks.map((link) => {
+              const active = isActive(link.href)
+              return (
+                <Link
+                  key={link.href + link.label}
+                  href={link.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`h-10 px-3.5 flex items-center rounded-[10px] text-[15px] transition-colors duration-150 ease-standard focus-visible:outline-offset-0 ${
+                    active ? 'bg-accent/10 text-accent font-medium' : 'text-fg-2 hover:text-fg hover:bg-raised'
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              )
+            })}
+          </nav>
         </div>
 
-        {/* Action Buttons & Mobile Hamburger */}
-        <div className="flex items-center gap-2.5">
-          <LanguageSwitcher />
-          <ThemeToggle />
-          
-          <Link href="/admin/login" className="hidden md:inline-block">
-            <Button variant="outline" size="sm" className="rounded-full text-xs border-slate-300 dark:border-slate-700 dark:text-slate-200">
-              {t('adminDashboard')}
-            </Button>
+        {/* Group 2: tools */}
+        <div className={`${GROUP} shrink-0 gap-1`}>
+          <Link
+            href="/admin/login"
+            className="hidden xl:inline-flex h-10 items-center px-3 rounded-[10px] text-sm text-fg-3 hover:text-fg hover:bg-raised transition-colors duration-150 ease-standard"
+          >
+            {t('adminDashboard')}
           </Link>
-          <Link href={heroContent?.ctaSecondary?.href || '/#contact'}>
-            <Button variant="primary" size="md" className="hidden sm:inline-flex glow-hover">
+          <LanguageSwitcher className={TOOL} />
+          <span className="hidden sm:inline-flex">
+            <ThemeToggle className={`${TOOL} w-10`} />
+          </span>
+          <Link href={contactHref} className="hidden sm:inline-flex ms-1 rounded-[10px]">
+            <Button variant="primary" size="md" className="rounded-[10px]" tabIndex={-1}>
               {t('contact')}
             </Button>
           </Link>
-
-          <button
-            onClick={() => setMenuOpen(!menuOpen)}
-            className="lg:hidden p-2 text-slate-700 dark:text-slate-200 hover:text-brand-blue transition-colors rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
-            aria-label="Toggle Menu"
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              {menuOpen ? (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-              )}
-            </svg>
-          </button>
         </div>
       </div>
 
-      {/* Mobile Dropdown Menu */}
+      {/* Mobile and tablet drawer */}
       <AnimatePresence>
-      {menuOpen && (
-        <motion.div
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: 'auto' }}
-          exit={{ opacity: 0, height: 0 }}
-          transition={{ duration: 0.3, ease: 'easeInOut' }}
-          className="lg:hidden w-full bg-white/95 dark:bg-slate-950/95 border-b border-brand-sky/20 dark:border-slate-800 backdrop-blur-lg px-6 py-6 shadow-xl overflow-hidden"
-        >
-          <div className="flex flex-col gap-4 font-medium text-slate-700 dark:text-slate-200">
-            {fullNavLinks.map((link) => (
-              <Link
-                key={link.href + link.label}
-                href={link.href}
-                className="hover:text-brand-sky py-2 border-b border-slate-100 dark:border-slate-800 transition-colors"
-                onClick={() => setMenuOpen(false)}
-              >
-                {link.label}
-              </Link>
-            ))}
-
-            <div className="flex items-center justify-between py-3 border-b border-slate-100 dark:border-slate-800">
-              <span className="text-xs font-bold text-slate-500 dark:text-slate-400">الإعدادات / Settings</span>
-              <div className="flex items-center gap-3">
-                <LanguageSwitcher />
-                <ThemeToggle />
+        {menuOpen && (
+          <>
+            <motion.div
+              key="scrim"
+              className="xl:hidden fixed inset-0 z-50 bg-black/40"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2, ease: EASE }}
+              onClick={closeMenu}
+              aria-hidden
+            />
+            <motion.div
+              key="drawer"
+              id="site-drawer"
+              role="dialog"
+              aria-modal="true"
+              aria-label={isEn ? 'Menu' : 'القائمة'}
+              data-lenis-prevent
+              className="xl:hidden fixed inset-y-0 start-0 z-50 w-[min(320px,86vw)] bg-card border-e border-line flex flex-col overflow-y-auto"
+              initial={{ x: offscreenX }}
+              animate={{ x: 0 }}
+              exit={{ x: offscreenX }}
+              transition={{ duration: 0.3, ease: EASE }}
+            >
+              {/* Drawer header: the site name first */}
+              <div className="h-16 shrink-0 flex items-center justify-between gap-3 px-4 border-b border-line">
+                <Brand onClick={() => setMenuOpen(false)} />
+                <button
+                  ref={closeRef}
+                  type="button"
+                  onClick={closeMenu}
+                  className="w-10 h-10 -me-2 flex items-center justify-center rounded-lg text-fg-2 hover:text-fg hover:bg-raised transition-colors duration-150 ease-standard"
+                  aria-label={isEn ? 'Close menu' : 'إغلاق القائمة'}
+                >
+                  <X className="w-5 h-5" strokeWidth={1.5} aria-hidden />
+                </button>
               </div>
-            </div>
 
-            <div className="pt-2 flex flex-col gap-3">
-              <Link href={heroContent?.ctaSecondary?.href || '/#contact'} onClick={() => setMenuOpen(false)}>
-                <Button variant="primary" size="md" className="w-full">
-                  {t('contact')}
-                </Button>
-              </Link>
-              <Link href="/admin/login" onClick={() => setMenuOpen(false)} className="w-full">
-                <Button variant="outline" size="md" className="w-full border-slate-300 dark:border-slate-700 dark:text-slate-200">
+              {/* Links */}
+              <nav aria-label={isEn ? 'Main' : 'التنقل الرئيسي'} className="p-2">
+                <ul className="space-y-0.5">
+                  {fullNavLinks.map((link) => {
+                    const active = isActive(link.href)
+                    return (
+                      <li key={link.href + link.label}>
+                        <Link
+                          href={link.href}
+                          aria-current={active ? 'page' : undefined}
+                          onClick={() => setMenuOpen(false)}
+                          className={`h-12 px-3 flex items-center rounded-lg text-base transition-colors duration-150 ease-standard ${
+                            active
+                              ? 'bg-accent/10 text-accent font-medium'
+                              : 'text-fg hover:bg-raised'
+                          }`}
+                        >
+                          {link.label}
+                        </Link>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </nav>
+
+              {/* Settings */}
+              <div className="mx-4 py-3 border-y border-line flex items-center justify-between">
+                <span className="text-sm text-fg-2">{isEn ? 'Settings' : 'الإعدادات'}</span>
+                <div className="flex items-center gap-2">
+                  <LanguageSwitcher />
+                  <ThemeToggle />
+                </div>
+              </div>
+
+              {/* Actions */}
+              <div className="mt-auto p-4 space-y-2">
+                <Link href={contactHref} onClick={() => setMenuOpen(false)} className="block rounded-lg">
+                  <Button variant="primary" size="lg" className="w-full" tabIndex={-1}>
+                    {t('contact')}
+                  </Button>
+                </Link>
+                <Link
+                  href="/admin/login"
+                  onClick={() => setMenuOpen(false)}
+                  className="h-11 flex items-center justify-center rounded-lg text-sm text-fg-3 hover:text-fg hover:bg-raised transition-colors duration-150 ease-standard"
+                >
                   {t('adminLogin')}
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </motion.div>
-      )}
+                </Link>
+              </div>
+            </motion.div>
+          </>
+        )}
       </AnimatePresence>
-    </motion.nav>
+    </header>
   )
 }
-

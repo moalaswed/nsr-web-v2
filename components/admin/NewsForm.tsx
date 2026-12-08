@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { NewsItem } from '@/lib/news-data'
 import { Button } from '@/components/ui/Button'
 import { InputDark } from '@/components/ui/Input'
+import { getMediaUrl } from '@/lib/utils'
 
 interface NewsFormProps {
   initialData?: NewsItem | null
@@ -267,7 +268,7 @@ export function NewsForm({ initialData, onSave, onCancel }: NewsFormProps) {
               )}
               {imageUrl && (
                 <div className="mt-2 relative h-28 rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
-                  <img src={imageUrl} alt="Preview" className="w-full h-full object-cover" />
+                  <img src={getMediaUrl(imageUrl)} alt="Preview" className="w-full h-full object-cover" />
                 </div>
               )}
             </div>
@@ -322,7 +323,7 @@ export function NewsForm({ initialData, onSave, onCancel }: NewsFormProps) {
               <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 pt-2">
                 {galleryImages.map((img, idx) => (
                   <div key={idx} className="relative group h-20 rounded-xl overflow-hidden border border-slate-800 bg-slate-900">
-                    <img src={img} alt={`Gallery ${idx + 1}`} className="w-full h-full object-cover" />
+                    <img src={getMediaUrl(img)} alt={`Gallery ${idx + 1}`} className="w-full h-full object-cover" />
                     <button
                       type="button"
                       onClick={() => handleRemoveGalleryImage(idx)}

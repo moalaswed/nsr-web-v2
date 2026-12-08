@@ -1,13 +1,15 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import Link from 'next/link'
+import { Link } from '@/i18n/routing'
 import { useLocale, useTranslations } from 'next-intl'
-import { INITIAL_NEWS, NewsItem } from '@/lib/news-data'
+import { ArrowRight, Clock, Eye, Newspaper, Play, Search } from 'lucide-react'
+import { NewsItem } from '@/lib/news-data'
 import { getPublishedNews } from '@/app/actions/news'
-import { Card } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
+import { PageHeader, FilterChips } from '@/components/ui/PageHeader'
+import { getMediaUrl } from '@/lib/utils'
 
 export default function PublicNewsPage() {
   const locale = useLocale()
@@ -56,71 +58,39 @@ export default function PublicNewsPage() {
   })
 
   return (
-    <div className="space-y-16 pb-20">
-      {/* HERO SECTION WITH TITLE AND AMBIENT GLOW */}
-      <section className="relative py-20 bg-slate-900 text-white grid-bg overflow-hidden border-b border-slate-800">
-        <div className="absolute top-1/2 right-1/4 w-96 h-96 bg-brand-blue/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-1/3 w-80 h-80 bg-brand-sky/20 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="container mx-auto px-6 relative z-10 text-center space-y-6 max-w-4xl">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-800/80 border border-brand-sky/30 text-xs font-bold text-brand-cyan shadow-sm">
-            <span>📰 {isEn ? 'Official Press & Media Center' : 'المركز الإعلامي الرسمي'}</span>
-          </div>
-
-          <h1 className="text-4xl sm:text-5xl font-black leading-tight tracking-tight">
-            {isEn ? (
-              <>
-                News & Press <span className="gradient-text">NSR International</span>
-              </>
-            ) : (
-              <>
-                أخبار ومستجدات <span className="gradient-text">نسر العالمية</span>
-              </>
-            )}
-          </h1>
-
-          <p className="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-            {tNews('subtitle')}
-          </p>
-
-          {/* SEARCH & FILTER BAR INSIDE HERO */}
-          <div className="pt-6 max-w-3xl mx-auto">
-            <div className="glass-card-dark p-4 rounded-2xl border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4 shadow-2xl">
-              {/* Category Pills */}
-              <div className="flex flex-wrap items-center justify-center gap-2 w-full md:w-auto">
-                {categories.map((cat) => (
-                  <button
-                    key={cat}
-                    onClick={() => setActiveCategory(cat)}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                      activeCategory === cat
-                        ? 'bg-brand-blue text-white shadow-md shadow-brand-blue/30'
-                        : 'bg-slate-800/80 text-slate-400 hover:text-white hover:bg-slate-800'
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-
-              {/* Search Bar */}
-              <div className="w-full md:w-72">
-                <Input
-                  placeholder={isEn ? 'Search news...' : 'ابحث في الأخبار...'}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="bg-slate-950/70 text-white placeholder-slate-500 border-slate-800 text-xs"
-                />
-              </div>
-            </div>
+    <div className="space-y-12 pb-24">
+      <PageHeader
+        label={isEn ? 'Media center' : 'المركز الإعلامي'}
+        title={isEn ? 'NSR International news' : 'أخبار نسر العالمية'}
+        description={tNews('subtitle')}
+      >
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <FilterChips
+            options={categories.map((c) => ({ key: c, label: c }))}
+            active={activeCategory}
+            onChange={setActiveCategory}
+          />
+          <div className="relative w-full md:w-72">
+            <Search
+              className="w-4 h-4 text-fg-3 absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none"
+              strokeWidth={1.5}
+              aria-hidden
+            />
+            <Input
+              type="search"
+              aria-label={isEn ? 'Search news' : 'بحث في الأخبار'}
+              placeholder={isEn ? 'Search news' : 'بحث في الأخبار'}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="ps-9"
+            />
           </div>
         </div>
-      </section>
+      </PageHeader>
 
-      {/* NEWS CARDS GRID */}
       <section className="container mx-auto px-6">
         {filteredNews.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredNews.map((article) => {
               const articleCategory = isEn && article.categoryEn ? article.categoryEn : article.category
               const articleTitle = isEn && article.titleEn ? article.titleEn : article.title
@@ -129,75 +99,78 @@ export default function PublicNewsPage() {
               const hasImageFailed = failedImages[article.id]
 
               return (
-                <Card key={article.id} variant="glass" interactive={true} className="flex flex-col justify-between group">
-                  <div className="space-y-4">
-                    {/* Article Media Preview Header */}
-                    <div className="w-full h-48 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 relative">
-                      {article.imageUrl && !hasImageFailed ? (
-                        <img
-                          src={article.imageUrl}
-                          alt={articleTitle}
-                          onError={() => handleImageError(article.id)}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-tr from-slate-900 via-brand-blue/20 to-slate-900 text-brand-sky p-4">
-                          <span className="text-4xl mb-1">📰</span>
-                          <span className="text-[11px] font-bold text-slate-400">نسر العالمية - المركز الإعلامي</span>
-                        </div>
-                      )}
+                <article
+                  key={article.id}
+                  className="bg-card border border-line rounded-2xl p-2 flex flex-col transition-[border-color] duration-150 ease-standard hover:border-line-strong"
+                >
+                  {/* Cover */}
+                  <div className="w-full aspect-[16/10] rounded-xl overflow-hidden bg-raised relative">
+                    {article.imageUrl && !hasImageFailed ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={getMediaUrl(article.imageUrl)}
+                        alt={articleTitle}
+                        onError={() => handleImageError(article.id)}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-fg-3">
+                        <Newspaper className="w-6 h-6" strokeWidth={1.5} aria-hidden />
+                      </div>
+                    )}
 
-                      {article.videoUrl && (
-                        <div className="absolute top-3 right-3 bg-slate-950/80 text-white text-[11px] font-bold px-2.5 py-1 rounded-full backdrop-blur-md flex items-center gap-1">
-                          <span>▶️</span>
-                          <span>{isEn ? 'Video' : 'فيديو'}</span>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Metadata */}
-                    <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
-                      <span className="px-3 py-1 rounded-full bg-brand-sky/10 text-brand-sky font-bold">
-                        {articleCategory}
+                    {article.videoUrl && (
+                      <span className="absolute top-3 start-3 bg-black/70 text-white text-xs px-2 py-1 rounded-md flex items-center gap-1.5">
+                        <Play className="w-3 h-3" strokeWidth={1.5} aria-hidden />
+                        {isEn ? 'Video' : 'فيديو'}
                       </span>
+                    )}
+                  </div>
+
+                  <div className="p-4 flex flex-col flex-1">
+                    <div className="flex items-center justify-between gap-3 text-[13px] text-fg-3 mb-3">
+                      <span className="text-accent">{articleCategory}</span>
                       <div className="flex items-center gap-3">
-                        <span>{article.date}</span>
+                        <span className="tabular-nums">{article.date}</span>
                         {article.views !== undefined && (
-                          <span className="flex items-center gap-1 text-slate-400">
-                            👁️ {article.views}
+                          <span className="inline-flex items-center gap-1 tabular-nums">
+                            <Eye className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden />
+                            {article.views}
                           </span>
                         )}
                       </div>
                     </div>
 
-                    {/* Title */}
-                    <h2 className="text-lg font-bold text-slate-900 dark:text-white leading-snug group-hover:text-brand-blue dark:hover:text-brand-cyan transition-colors">
-                      <Link href={`/news/${article.slug}`}>{articleTitle}</Link>
+                    <h2 className="text-lg font-semibold text-fg leading-snug mb-2">
+                      <Link href={`/news/${article.slug}`} className="hover:text-accent transition-colors duration-150 ease-standard">
+                        {articleTitle}
+                      </Link>
                     </h2>
 
-                    {/* Excerpt */}
-                    <p className="text-slate-600 dark:text-slate-300 text-xs leading-relaxed line-clamp-3">{articleSummary}</p>
-                  </div>
+                    <p className="text-fg-2 text-sm leading-relaxed line-clamp-3 flex-1">{articleSummary}</p>
 
-                  {/* Footer link */}
-                  <div className="pt-6 mt-6 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                    <span className="text-[11px] text-slate-400">⏱️ {articleReadTime}</span>
-                    <Link
-                      href={`/news/${article.slug}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-blue dark:text-brand-cyan group-hover:text-brand-sky transition-colors"
-                    >
-                      <span>{tNews('readMore')}</span>
-                      <span className="ltr:rotate-180">←</span>
-                    </Link>
+                    <div className="pt-4 mt-4 border-t border-line flex items-center justify-between text-[13px]">
+                      <span className="inline-flex items-center gap-1.5 text-fg-3">
+                        <Clock className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden />
+                        {articleReadTime}
+                      </span>
+                      <Link
+                        href={`/news/${article.slug}`}
+                        className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:opacity-80 transition-opacity duration-150 ease-standard"
+                      >
+                        {tNews('readMore')}
+                        <ArrowRight className="w-4 h-4 rtl:-scale-x-100" strokeWidth={1.5} aria-hidden />
+                      </Link>
+                    </div>
                   </div>
-                </Card>
+                </article>
               )
             })}
           </div>
         ) : (
-          <div className="glass-card p-12 text-center text-slate-500 rounded-2xl max-w-xl mx-auto">
-            <p className="text-base font-bold">
-              {isEn ? 'No news matching your search filter.' : 'لم نجد أي أخبار مطابقة لخيارات التصفية الحالية.'}
+          <div className="border border-dashed border-line-strong rounded-2xl p-12 text-center max-w-xl mx-auto">
+            <p className="text-base text-fg-2">
+              {isEn ? 'No news matches your search' : 'لا توجد أخبار تطابق البحث'}
             </p>
             <Button
               variant="ghost"
@@ -206,9 +179,9 @@ export default function PublicNewsPage() {
                 setActiveCategory(isEn ? 'All' : 'الكل')
                 setSearchQuery('')
               }}
-              className="mt-4 text-brand-blue dark:text-brand-cyan"
+              className="mt-4"
             >
-              {isEn ? 'View All News' : 'عرض كافة الأخبار'}
+              {isEn ? 'Show all news' : 'عرض كل الأخبار'}
             </Button>
           </div>
         )}

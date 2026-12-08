@@ -4,11 +4,10 @@ import createNextIntlPlugin from 'next-intl/plugin'
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts')
 
 const nextConfig: NextConfig = {
-  // Output standalone directory for optimal deployment on cPanel / Passenger Node.js environments
-  output: 'standalone',
   images: {
     unoptimized: true,
   },
+  serverExternalPackages: ['@prisma/client', '@prisma/engines'],
 }
 
 export default withNextIntl(nextConfig)

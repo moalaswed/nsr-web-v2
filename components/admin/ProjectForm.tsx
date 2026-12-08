@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { ProjectItem } from '@/content/types'
 import { Button } from '@/components/ui/Button'
 import { InputDark } from '@/components/ui/Input'
+import { getMediaUrl } from '@/lib/utils'
 
 interface ProjectFormProps {
   initialData?: ProjectItem | null
@@ -165,7 +166,7 @@ export function ProjectForm({ initialData, onSave, onCancel }: ProjectFormProps)
               {uploadMessage && <p className="text-[11px] text-brand-cyan">{uploadMessage}</p>}
               {logo && (
                 <div className="mt-2 relative h-16 w-32 rounded-xl overflow-hidden border border-slate-800 bg-white p-2 flex items-center justify-center">
-                  <img src={logo} alt="Logo Preview" className="max-h-full max-w-full object-contain" />
+                  <img src={getMediaUrl(logo)} alt="Logo Preview" className="max-h-full max-w-full object-contain" />
                 </div>
               )}
             </div>

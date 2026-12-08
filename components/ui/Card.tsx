@@ -1,7 +1,4 @@
-'use client'
-
 import { cn } from '@/lib/utils'
-import { useInteractiveCard } from '@/hooks/useInteractiveCard'
 
 interface CardProps {
   variant?: 'glass' | 'solid' | 'dark'
@@ -11,19 +8,16 @@ interface CardProps {
 }
 
 const variantClasses = {
-  glass: 'glass-card',
-  solid: 'bg-white border border-slate-200 shadow-sm',
-  dark: 'glass-card-dark text-white',
+  glass: 'bg-card border border-line',
+  solid: 'bg-card border border-line shadow-[0_1px_2px_rgba(0,0,0,0.04)]',
+  dark: 'bg-[#11141c] border border-white/[0.08] text-white',
 }
 
 export function Card({ variant = 'glass', interactive = false, className, children }: CardProps) {
-  const { handleMouseMove } = useInteractiveCard()
-
   return (
     <div
-      onMouseMove={interactive ? handleMouseMove : undefined}
       className={cn(
-        'rounded-2xl p-6 sm:p-8 relative',
+        'rounded-2xl p-6 relative',
         variantClasses[variant],
         interactive && 'interactive-card',
         className
@@ -34,14 +28,9 @@ export function Card({ variant = 'glass', interactive = false, className, childr
   )
 }
 
-export function CardIcon({ children, color = 'blue' }: { children: React.ReactNode; color?: 'blue' | 'sky' | 'cyan' }) {
-  const colorClasses = {
-    blue: 'bg-brand-blue/10 text-brand-blue',
-    sky: 'bg-brand-sky/10 text-brand-sky',
-    cyan: 'bg-brand-cyan/10 text-brand-sky',
-  }
+export function CardIcon({ children }: { children: React.ReactNode; color?: 'blue' | 'sky' | 'cyan' }) {
   return (
-    <div className={cn('w-14 h-14 rounded-2xl flex items-center justify-center mb-6 text-2xl', colorClasses[color])}>
+    <div className="w-10 h-10 rounded-[10px] bg-raised text-fg-2 flex items-center justify-center mb-5">
       {children}
     </div>
   )
