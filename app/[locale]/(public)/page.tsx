@@ -30,6 +30,7 @@ import { NewsItem } from '@/lib/news-data'
 import { getPublishedNews } from '@/app/actions/news'
 import { getProjectsListAction } from '@/app/actions/projects'
 import { ProjectItem } from '@/content/types'
+import { getMediaUrl } from '@/lib/utils'
 
 const serviceIcons: Record<string, LucideIcon> = {
   'custom-software': CodeXml,
@@ -114,11 +115,17 @@ export default function HomePage() {
     tone: serviceTones[id],
   }))
 
-  const projectItems = (dbProjects || []).map((project, idx) => {
+  const projectItems = (dbProjects || []).map((project) => {
     let title = project.title
     let description = project.description
     let category = project.category
     let tags = project.tags
+
+    // Translations follow the order of the static content, not the database order,
+    // so pair each record with its translation by id (or title); keep the record's
+    // own text when it has no translation
+    const idx = projectsContent.findIndex((item) => item.id === project.id || item.title === project.title)
+    if (idx === -1) return project
 
     try {
       title = tProjects(`items.${idx}.title`)
@@ -136,18 +143,21 @@ export default function HomePage() {
     return { ...project, title, description, category, tags }
   })
 
-  // Client register in the hero: real clients from the project record
-  const registerItems = projectsContent.slice(0, 5).map((project, idx) => {
-    let title = project.title
-    let category = project.category
-    try {
-      title = tProjects(`items.${idx}.title`)
-      category = tProjects(`items.${idx}.category`)
-    } catch {
-      // Fallback to static values
-    }
-    return { id: project.id, title, category, logo: project.logo }
-  })
+  // Client register in the hero: the same project records as the projects section
+  // (logos from the database); static content only until those load
+  const registerItems = projectItems.length > 0
+    ? projectItems.slice(0, 5).map(({ id, title, category, logo }) => ({ id, title, category, logo }))
+    : projectsContent.slice(0, 5).map((project, idx) => {
+        let title = project.title
+        let category = project.category
+        try {
+          title = tProjects(`items.${idx}.title`)
+          category = tProjects(`items.${idx}.category`)
+        } catch {
+          // Fallback to static values
+        }
+        return { id: project.id, title, category, logo: project.logo }
+      })
 
   return (
     <div className="space-y-24 sm:space-y-32 pb-24">
@@ -196,7 +206,7 @@ export default function HomePage() {
                   <li key={item.id} className="flex items-center gap-4 px-4 py-3">
                     <div className="w-11 h-11 rounded-lg bg-white border border-line relative shrink-0 overflow-hidden">
                       {item.logo && (
-                        <Image src={item.logo} alt="" fill sizes="44px" className="object-contain p-1.5" unoptimized />
+                        <Image src={getMediaUrl(item.logo)} alt="" fill sizes="44px" className="object-contain p-1.5" unoptimized />
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
