@@ -5,9 +5,14 @@ import type { NextRequest } from 'next/server';
 
 const intlMiddleware = createMiddleware(routing);
 
-export default function middleware(request: NextRequest) {
+export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  
+
+  // Uploaded files and API routes skip locale routing and the admin check
+  if (pathname.startsWith('/uploads') || pathname.startsWith('/api')) {
+    return NextResponse.next();
+  }
+
   const pathWithoutLocale = pathname.replace(/^\/(ar|en)/, '');
   const corePath = pathWithoutLocale === '' ? '/' : pathWithoutLocale;
 
