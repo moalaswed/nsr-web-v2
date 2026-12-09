@@ -96,7 +96,7 @@ export default async function NewsDetailPage({ params }: NewsDetailProps) {
       {/* Back link */}
       <Link
         href="/news"
-        className="inline-flex items-center gap-2 text-sm text-fg-2 hover:text-fg transition-colors duration-150 ease-standard"
+        className="tap-target inline-flex items-center gap-2 text-sm text-fg-2 hover:text-fg transition-colors duration-150 ease-standard"
       >
         <ArrowLeft className="w-4 h-4 rtl:-scale-x-100" strokeWidth={1.5} aria-hidden />
         {isEn ? 'Back to news' : 'العودة إلى الأخبار'}

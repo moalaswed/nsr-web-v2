@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button'
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { siteConfig, heroContent } from '@/lib/content'
+import { lockPageScroll } from '@/components/providers/SmoothScrollProvider'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
@@ -17,12 +18,16 @@ const EASE = [0.22, 1, 0.36, 1] as const
 // 56px tall, 16px radius, 6px inner padding, so inner items take 10px (16 − 6)
 const GROUP =
   'pointer-events-auto h-14 flex items-center p-1.5 rounded-2xl bg-card border border-line shadow-[0_1px_2px_rgba(17,24,39,0.04),0_6px_20px_rgba(17,24,39,0.05)]'
-// Language and theme controls sized to the group, without their own outline
-const TOOL = 'h-10 min-w-10 rounded-[10px] border-0'
+// Language and theme controls sized to the group, without their own outline.
+// On phones they fill the group's 44px inner height so they are easy to tap.
+const TOOL = 'h-11 min-w-11 sm:h-10 sm:min-w-10 rounded-[10px] border-0'
+
+// Width at which the full link row replaces the drawer (Tailwind xl)
+const DESKTOP_QUERY = '(min-width: 1280px)'
 
 function Brand({ onClick }: { onClick?: () => void }) {
   return (
-    <Link href="/" onClick={onClick} className="flex items-center gap-2.5 shrink-0 rounded-lg">
+    <Link href="/" onClick={onClick} className="flex items-center gap-2.5 shrink-0 min-h-11 rounded-lg">
       <span className="relative w-9 h-9 shrink-0">
         <Image
           src="/images/logo/nsr-logo-dark.png"
@@ -75,23 +80,36 @@ export function Navbar() {
     toggleRef.current?.focus()
   }, [])
 
-  // While the drawer is open: lock page scroll, close on Escape, move focus inside
+  // While the drawer is open: lock page scroll (Lenis included), close on Escape,
+  // move focus inside, and close if the screen grows to the desktop layout
   useEffect(() => {
     if (!menuOpen) return
-    const root = document.documentElement
-    const prevOverflow = root.style.overflow
-    root.style.overflow = 'hidden'
+    const unlockScroll = lockPageScroll()
     closeRef.current?.focus()
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') closeMenu()
     }
+    const desktop = window.matchMedia(DESKTOP_QUERY)
+    const onDesktop = () => {
+      if (desktop.matches) setMenuOpen(false)
+    }
     window.addEventListener('keydown', onKey)
+    desktop.addEventListener('change', onDesktop)
     return () => {
-      root.style.overflow = prevOverflow
+      unlockScroll()
       window.removeEventListener('keydown', onKey)
+      desktop.removeEventListener('change', onDesktop)
     }
   }, [menuOpen, closeMenu])
+
+  // Close the drawer whenever the route changes (back button, language switch);
+  // done during render, as React recommends for state that follows a prop
+  const [menuPath, setMenuPath] = useState(pathname)
+  if (pathname !== menuPath) {
+    setMenuPath(pathname)
+    setMenuOpen(false)
+  }
 
   // Drawer enters from the inline start: the right edge in Arabic, the left in English
   const offscreenX = isEn ? '-100%' : '100%'
@@ -106,7 +124,7 @@ export function Navbar() {
             ref={toggleRef}
             type="button"
             onClick={() => setMenuOpen(true)}
-            className="xl:hidden w-10 h-10 flex items-center justify-center rounded-[10px] text-fg-2 hover:text-fg hover:bg-raised transition-colors duration-150 ease-standard shrink-0"
+            className="xl:hidden w-11 h-11 sm:w-10 sm:h-10 flex items-center justify-center rounded-[10px] text-fg-2 hover:text-fg hover:bg-raised transition-colors duration-150 ease-standard shrink-0"
             aria-label={isEn ? 'Open menu' : 'فتح القائمة'}
             aria-expanded={menuOpen}
             aria-controls="site-drawer"
@@ -162,7 +180,7 @@ export function Navbar() {
           <>
             <motion.div
               key="scrim"
-              className="xl:hidden fixed inset-0 z-50 bg-black/40"
+              className="xl:hidden fixed inset-0 z-50 bg-black/40 pointer-events-auto"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -177,7 +195,7 @@ export function Navbar() {
               aria-modal="true"
               aria-label={isEn ? 'Menu' : 'القائمة'}
               data-lenis-prevent
-              className="xl:hidden fixed inset-y-0 start-0 z-50 w-[min(320px,86vw)] bg-card border-e border-line flex flex-col overflow-y-auto"
+              className="xl:hidden fixed inset-y-0 start-0 z-50 w-[min(320px,86vw)] bg-card border-e border-line flex flex-col overflow-y-auto overscroll-contain pointer-events-auto"
               initial={{ x: offscreenX }}
               animate={{ x: 0 }}
               exit={{ x: offscreenX }}
@@ -190,7 +208,7 @@ export function Navbar() {
                   ref={closeRef}
                   type="button"
                   onClick={closeMenu}
-                  className="w-10 h-10 -me-2 flex items-center justify-center rounded-lg text-fg-2 hover:text-fg hover:bg-raised transition-colors duration-150 ease-standard"
+                  className="w-11 h-11 -me-2 flex items-center justify-center rounded-lg text-fg-2 hover:text-fg hover:bg-raised transition-colors duration-150 ease-standard"
                   aria-label={isEn ? 'Close menu' : 'إغلاق القائمة'}
                 >
                   <X className="w-5 h-5" strokeWidth={1.5} aria-hidden />
@@ -226,13 +244,13 @@ export function Navbar() {
               <div className="mx-4 py-3 border-y border-line flex items-center justify-between">
                 <span className="text-sm text-fg-2">{isEn ? 'Settings' : 'الإعدادات'}</span>
                 <div className="flex items-center gap-2">
-                  <LanguageSwitcher />
-                  <ThemeToggle />
+                  <LanguageSwitcher className="h-11 min-w-12" />
+                  <ThemeToggle className="w-11 h-11" />
                 </div>
               </div>
 
               {/* Actions */}
-              <div className="mt-auto p-4 space-y-2">
+              <div className="mt-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-2">
                 <Link href={contactHref} onClick={() => setMenuOpen(false)} className="block rounded-lg">
                   <Button variant="primary" size="lg" className="w-full" tabIndex={-1}>
                     {t('contact')}

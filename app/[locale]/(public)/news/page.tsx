@@ -156,7 +156,7 @@ export default function PublicNewsPage() {
                       </span>
                       <Link
                         href={`/news/${article.slug}`}
-                        className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:opacity-80 transition-opacity duration-150 ease-standard"
+                        className="tap-target inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:opacity-80 transition-opacity duration-150 ease-standard"
                       >
                         {tNews('readMore')}
                         <ArrowRight className="w-4 h-4 rtl:-scale-x-100" strokeWidth={1.5} aria-hidden />

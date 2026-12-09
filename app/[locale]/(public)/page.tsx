@@ -195,7 +195,7 @@ export default function HomePage() {
                 <span className="nsr-mark">{isEn ? 'From our project record' : 'من سجل أعمالنا'}</span>
                 <Link
                   href="/#projects"
-                  className="inline-flex items-center gap-1 text-[13px] text-fg-3 hover:text-fg transition-colors duration-150 ease-standard"
+                  className="tap-target inline-flex items-center gap-1 text-[13px] text-fg-3 hover:text-fg transition-colors duration-150 ease-standard"
                 >
                   {isEn ? 'All projects' : 'كل المشاريع'}
                   <ForwardArrow className="w-3.5 h-3.5" />
@@ -256,7 +256,7 @@ export default function HomePage() {
                 <p className="text-fg-2 text-sm leading-relaxed mb-6 flex-1">{description}</p>
                 <Link
                   href="/#contact"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:opacity-80 transition-opacity duration-150 ease-standard self-start"
+                  className="tap-target inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:opacity-80 transition-opacity duration-150 ease-standard self-start"
                 >
                   {ctaLabel}
                   <ForwardArrow />
@@ -436,11 +436,11 @@ export default function HomePage() {
               </ul>
 
               <div className="flex flex-wrap items-center gap-x-8 gap-y-3 text-sm">
-                <a href="tel:00218912243773" className="inline-flex items-center gap-2 text-fg hover:text-accent transition-colors duration-150 ease-standard">
+                <a href="tel:00218912243773" className="tap-target inline-flex items-center gap-2 text-fg hover:text-accent transition-colors duration-150 ease-standard">
                   <Phone className="w-[18px] h-[18px] text-fg-3" strokeWidth={1.5} aria-hidden />
                   <bdi dir="ltr" className="tabular-nums">00218 91 2243 773</bdi>
                 </a>
-                <a href="mailto:info@nsr-it.com" className="inline-flex items-center gap-2 text-fg hover:text-accent transition-colors duration-150 ease-standard">
+                <a href="mailto:info@nsr-it.com" className="tap-target inline-flex items-center gap-2 text-fg hover:text-accent transition-colors duration-150 ease-standard">
                   <Mail className="w-[18px] h-[18px] text-fg-3" strokeWidth={1.5} aria-hidden />
                   <bdi>info@nsr-it.com</bdi>
                 </a>

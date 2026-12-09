@@ -43,7 +43,7 @@ export function FilterChips<T extends string>({ options, active, onChange }: Fil
             type="button"
             onClick={() => onChange(opt.key)}
             aria-pressed={isActive}
-            className={`h-9 px-3.5 rounded-lg text-sm transition-colors duration-150 ease-standard cursor-pointer border ${
+            className={`h-10 sm:h-9 px-3.5 rounded-lg text-sm transition-colors duration-150 ease-standard cursor-pointer border ${
               isActive
                 ? 'bg-fg text-bg border-fg'
                 : 'bg-card text-fg-2 border-line hover:text-fg hover:border-line-strong'

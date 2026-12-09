@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocale } from 'next-intl'
 import { X, ZoomIn } from 'lucide-react'
 import { getMediaUrl } from '@/lib/utils'
+import { lockPageScroll } from '@/components/providers/SmoothScrollProvider'
 
 interface NewsGalleryViewerProps {
   coverImage?: string
@@ -21,6 +22,26 @@ export function NewsGalleryViewer({ coverImage, images = [], title }: NewsGaller
   const isEn = useLocale() === 'en'
   const [activeIndex, setActiveIndex] = useState(0)
   const [isLightboxOpen, setIsLightboxOpen] = useState(false)
+  const openRef = useRef<HTMLButtonElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+
+  // While the lightbox is open: freeze the page, close on Escape, keep focus inside,
+  // and hand focus back to the enlarge button afterwards
+  useEffect(() => {
+    if (!isLightboxOpen) return
+    const unlockScroll = lockPageScroll()
+    const opener = openRef.current
+    closeRef.current?.focus()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsLightboxOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      unlockScroll()
+      window.removeEventListener('keydown', onKey)
+      opener?.focus()
+    }
+  }, [isLightboxOpen])
 
   if (allImages.length === 0) return null
 
@@ -38,8 +59,10 @@ export function NewsGalleryViewer({ coverImage, images = [], title }: NewsGaller
 
         {/* Expand / Lightbox Overlay Trigger */}
         <button
+          ref={openRef}
+          type="button"
           onClick={() => setIsLightboxOpen(true)}
-          className="absolute bottom-4 end-4 h-8 px-3 rounded-lg bg-black/70 hover:bg-black/85 text-white text-xs flex items-center gap-1.5 transition-colors duration-150 ease-standard cursor-pointer"
+          className="absolute bottom-4 end-4 h-10 sm:h-8 px-3 rounded-lg bg-black/70 hover:bg-black/85 text-white text-xs flex items-center gap-1.5 transition-colors duration-150 ease-standard cursor-pointer"
         >
           <ZoomIn className="w-4 h-4" strokeWidth={1.5} aria-hidden />
           <span>{isEn ? 'Enlarge' : 'تكبير الصورة'}</span>
@@ -77,21 +100,29 @@ export function NewsGalleryViewer({ coverImage, images = [], title }: NewsGaller
       {/* Lightbox Modal */}
       {isLightboxOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={title}
+          data-lenis-prevent
+          className="fixed inset-0 z-[60] bg-black/90 flex items-center justify-center p-4 pt-16"
           onClick={() => setIsLightboxOpen(false)}
         >
-          <div className="relative max-w-5xl max-h-[90vh] w-full flex items-center justify-center">
-            <button
-              onClick={() => setIsLightboxOpen(false)}
-              aria-label={isEn ? 'Close' : 'إغلاق'}
-              className="absolute -top-12 end-0 text-white bg-white/10 hover:bg-white/20 w-10 h-10 rounded-lg flex items-center justify-center transition-colors duration-150 ease-standard"
-            >
-              <X className="w-5 h-5" strokeWidth={1.5} aria-hidden />
-            </button>
+          {/* Close button pinned to the viewport corner, so it stays on screen
+              whatever the image size or phone orientation */}
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={() => setIsLightboxOpen(false)}
+            aria-label={isEn ? 'Close' : 'إغلاق'}
+            className="fixed top-[max(1rem,env(safe-area-inset-top))] end-4 z-10 text-white bg-white/10 hover:bg-white/20 w-11 h-11 rounded-lg flex items-center justify-center transition-colors duration-150 ease-standard"
+          >
+            <X className="w-5 h-5" strokeWidth={1.5} aria-hidden />
+          </button>
+          <div className="relative max-w-5xl w-full h-full flex items-center justify-center">
             <img
               src={currentImage}
               alt={title}
-              className="max-h-[85vh] max-w-full object-contain rounded-xl"
+              className="max-h-full max-w-full object-contain rounded-xl"
             />
           </div>
         </div>

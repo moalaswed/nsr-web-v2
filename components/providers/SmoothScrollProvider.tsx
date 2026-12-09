@@ -11,6 +11,36 @@ interface SmoothScrollProviderProps {
   children: ReactNode
 }
 
+// The running Lenis instance, so overlays (side menu, lightbox) can pause it
+let activeLenis: Lenis | null = null
+let lockCount = 0
+let savedOverflow = ''
+
+/**
+ * Freeze page scrolling while an overlay is open. Stops Lenis as well as native
+ * scrolling, since Lenis keeps scrolling the page through wheel and touch
+ * otherwise. Returns the matching unlock function; nested locks are counted.
+ */
+export function lockPageScroll(): () => void {
+  if (lockCount === 0) {
+    savedOverflow = document.documentElement.style.overflow
+    document.documentElement.style.overflow = 'hidden'
+    activeLenis?.stop()
+  }
+  lockCount++
+
+  let released = false
+  return () => {
+    if (released) return
+    released = true
+    lockCount = Math.max(0, lockCount - 1)
+    if (lockCount === 0) {
+      document.documentElement.style.overflow = savedOverflow
+      activeLenis?.start()
+    }
+  }
+}
+
 export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
   const lenisRef = useRef<Lenis | null>(null)
 
@@ -25,6 +55,8 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     })
 
     lenisRef.current = lenis
+    activeLenis = lenis
+    if (lockCount > 0) lenis.stop()
 
     // Synchronise Lenis scroll position with GSAP ScrollTrigger
     lenis.on('scroll', ScrollTrigger.update)
@@ -41,6 +73,7 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
       gsap.ticker.remove(lenis.raf as unknown as gsap.TickerCallback)
       lenis.destroy()
       lenisRef.current = null
+      if (activeLenis === lenis) activeLenis = null
     }
   }, [])
 

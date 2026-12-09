@@ -336,6 +336,18 @@
     flex-shrink: 0;
   }
 
+  /* --- Tap target: grows a small inline link's touch area without moving
+     anything. An invisible layer extends --tap-y above and below the link and
+     --tap-x to its sides; lower the values where links are stacked closely. --- */
+  .tap-target {
+    position: relative;
+  }
+  .tap-target::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--tap-y, 12px)) calc(-1 * var(--tap-x, 6px));
+  }
+
   /* --- Card tones: one calm hue per sector or service ---
      --tone tints surfaces and borders; --tone-ink is the readable text shade
      (at least 4.5:1 on the tinted surface in both themes). */

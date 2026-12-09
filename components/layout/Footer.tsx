@@ -23,7 +23,8 @@ export function Footer() {
 
   const serviceLinks = [0, 1, 2, 3, 4].map((i) => tServices(`items.${i}.title`))
 
-  const linkClass = 'text-white/60 hover:text-white transition-colors duration-150 ease-standard'
+  // Links are stacked about 32px apart, so their tap area grows by 6px each way
+  const linkClass = 'tap-target [--tap-y:6px] text-white/60 hover:text-white transition-colors duration-150 ease-standard'
 
   return (
     <footer className="bg-band text-white/60 pt-16 pb-8">
@@ -112,10 +113,10 @@ export function Footer() {
       <div className="container mx-auto px-6 pt-6 border-t border-white/[0.08] text-xs flex flex-col md:flex-row items-center justify-between gap-4">
         <p>{tFooter('rights')}</p>
         <div className="flex gap-6">
-          <Link href="/terms" className={linkClass}>
+          <Link href="/terms" className={`${linkClass} [--tap-y:12px]`}>
             {tFooter('terms')}
           </Link>
-          <Link href="/privacy" className={linkClass}>
+          <Link href="/privacy" className={`${linkClass} [--tap-y:12px]`}>
             {tFooter('privacy')}
           </Link>
         </div>
